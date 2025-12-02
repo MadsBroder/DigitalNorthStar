@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyper Customization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F3F5F7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            border: 4px solid #11497B;
+            border-radius: 20px;
+            padding: 0;
+            background: #FFFFFF;
+            box-shadow: 0 8px 30px rgba(17, 73, 123, 0.15);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        @media (min-width: 1800px) {
+            .container {
+                max-width: 1800px;
+            }
+        }
+
+        .header {
+            background: transparent;
+            color: #11497B;
+            padding: 40px 30px 30px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Compass wrapper to clip within container bounds */
+        .compass-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Compass fixed position - stays centered in viewport but within container */
+        .compass-background {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(60deg) rotateZ(-10deg);
+            width: min(calc(100vw - 60px), 1400px);
+            height: min(calc(100vh - 60px), 1400px);
+            max-width: 1800px;
+            max-height: 1800px;
+            opacity: 0.06;
+            z-index: 0;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            animation: compassRotate 60s linear infinite;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            -webkit-transform: translate3d(-50%, -50%, 0) rotateX(60deg) rotateZ(-10deg);
+        }
+
+        @keyframes compassRotate {
+            0% { transform: translate3d(-50%, -50%, 0) rotateX(60deg) rotateZ(-10deg); }
+            100% { transform: translate3d(-50%, -50%, 0) rotateX(60deg) rotateZ(350deg); }
+        }
+
+        .compass-bg text {
+            font-weight: bold;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Large transparent text behind header */
+        .header-background-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5em;
+            font-weight: 900;
+            color: #11497B;
+            opacity: 0.08;
+            letter-spacing: 12px;
+            white-space: nowrap;
+            z-index: 1;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+            color: #11497B;
+            font-weight: 700;
+        }
+
+        @media (min-width: 1600px) {
+            .header h1 {
+                font-size: 3em;
+            }
+        }
+
+        .header {
+            background: transparent;
+            color: #11497B;
+            padding: 40px 30px 30px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        @media (min-width: 1600px) {
+            .content {
+                padding: 50px 80px;
+            }
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s;
+            will-change: opacity, transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translate3d(0, 20px, 0);
+            }
+            to { 
+                opacity: 1; 
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #11497B;
+        }
+
+        .slider-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #F8FAFB;
+            border-radius: 12px;
+        }
+
+        @media (min-width: 1400px) {
+            .slider-container {
+                padding: 30px 40px;
+            }
+        }
+
+        .slider-group {
+            margin-bottom: 25px;
+        }
+
+        @media (min-width: 1400px) {
+            .slider-group {
+                margin-bottom: 30px;
+            }
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            font-weight: 600;
+            color: #0C1217;
+            font-size: 1.05em;
+        }
+
+        .slider-value {
+            background: #11497B;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #E0E4E8;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #11497B;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #092844;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #11497B;
+            cursor: pointer;
+            border: none;
+        }
+
+        .impact-card {
+            background: #FFFFFF;
+            border: 2px solid #E0E4E8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .impact-card.positive {
+            border-color: #4a9d5f;
+            background: #F5FFF5;
+        }
+
+        .impact-card.negative {
+            border-color: #e89a3c;
+            background: #FFFBF5;
+        }
+
+        .impact-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .impact-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .impact-title {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .impact-description {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Expandable Section Styles */
+        .expandable-section {
+            margin-bottom: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .expandable-header {
+            cursor: pointer;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .expandable-header:hover {
+            opacity: 0.9;
+        }
+
+        .expandable-title {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .expandable-toggle {
+            font-size: 1.5em;
+            transition: transform 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .expandable-section.collapsed .expandable-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .expandable-content {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 30px 30px 30px;
+        }
+
+        .expandable-section.collapsed .expandable-content {
+            max-height: 0;
+            padding: 0 30px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        @media (min-width: 1400px) {
+            .summary-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 25px;
+            }
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #11497B 0%, #092844 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .summary-unit {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #11497B 0%, #092844 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #092844 0%, #11497B 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(17, 73, 123, 0.4);
+        }
+
+        .btn-secondary {
+            background: #E0E4E8;
+            color: #0C1217;
+        }
+
+        .btn-secondary:hover {
+            background: #31383F;
+            color: #FFFFFF;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2d7a3e 0%, #4a9d5f 100%);
+            color: white;
+            font-size: 1.2em;
+            padding: 18px 50px;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1f5a2d 0%, #2d7a3e 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(45, 122, 62, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .changes-container {
+            background: #FFFBF5;
+            border: 2px solid #e89a3c;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .changes-title {
+            font-weight: 600;
+            font-size: 1.2em;
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .changes-title::before {
+            content: "⚡";
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+
+        .order-confirmation {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .order-confirmation h2 {
+            color: #2d7a3e;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .order-number {
+            background: #F8FAFB;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #11497B;
+            margin: 20px 0;
+        }
+
+        .spec-table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E0E4E8;
+        }
+
+        .spec-table th {
+            background: #F8FAFB;
+            font-weight: 600;
+            color: #0C1217;
+        }
+
+        .spec-table td {
+            color: #31383F;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        /* Base line connecting all steps */
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #E0E4E8;
+            z-index: 0;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Green line overlay for completed steps - full width */
+        .progress-step.completed::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #2d7a3e;
+            z-index: 1;
+        }
+
+        /* First step when completed - show line from center to right */
+        .progress-step:first-child.completed::after {
+            left: 50%;
+            width: 50%;
+        }
+
+        /* Green line overlay for active step - show progress to midpoint */
+        /* But if step is both active AND completed, show full line via completed rule above */
+        .progress-step.active:not(.completed)::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 50%;
+            height: 3px;
+            background: #2d7a3e;
+            z-index: 1;
+            animation: fillLine 0.3s ease-out;
+        }
+
+        /* First step when active - show line from center to right edge */
+        .progress-step:first-child.active:not(.completed)::after {
+            left: 50%;
+            width: 50%;
+        }
+
+        @keyframes fillLine {
+            from { width: 0; }
+            to { width: 50%; }
+        }
+
+        .progress-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #E0E4E8;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #31383F;
+            position: relative;
+            z-index: 2;
+        }
+
+        .progress-step.active .progress-circle {
+            background: #11497B;
+            color: white;
+            transform: scale(1.2);
+        }
+
+        .progress-step.completed .progress-circle {
+            background: #2d7a3e;
+            color: white;
+        }
+
+        .progress-label {
+            font-size: 0.9em;
+            color: #31383F;
+        }
+
+        .progress-step.active .progress-label {
+            color: #11497B;
+            font-weight: 600;
+        }
+
+        .workflow-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .workflow-step {
+            display: grid;
+            grid-template-columns: minmax(120px, 150px) 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .workflow-step {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .workflow-step:not(:last-child)::after {
+                display: none;
+            }
+        }
+
+        .workflow-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: 80px;
+            bottom: -40px;
+            width: 3px;
+            background: linear-gradient(to bottom, #11497B, #E0E4E8);
+        }
+
+        @media (max-width: 768px) {
+            .workflow-step:not(:last-child)::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        .workflow-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+            box-shadow: 0 4px 15px rgba(17, 73, 123, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .workflow-content {
+            background: #F8FAFB;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #11497B;
+        }
+
+        .workflow-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #0C1217;
+            margin-bottom: 10px;
+        }
+
+        .workflow-description {
+            color: #31383F;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .workflow-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        @media (min-width: 1600px) {
+            .workflow-details {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+        }
+
+        .workflow-detail-item {
+            background: #FFFFFF;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #E0E4E8;
+        }
+
+        .workflow-detail-label {
+            font-size: 0.85em;
+            color: #31383F;
+            margin-bottom: 4px;
+        }
+
+        .workflow-detail-value {
+            font-weight: 600;
+            color: #0C1217;
+            font-size: 1.05em;
+        }
+
+        .workflow-substeps {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+
+        .workflow-substep {
+            display: flex;
+            align-items: start;
+            margin-bottom: 10px;
+            color: #31383F;
+        }
+
+        .workflow-substep::before {
+            content: "→";
+            color: #11497B;
+            font-weight: 700;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .workflow-alert {
+            background: #FFFBF5;
+            border: 2px solid #e89a3c;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: flex;
+            align-items: start;
+        }
+
+        .workflow-alert-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .workflow-alert-text {
+            color: #856404;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="configuratorPage">
+        <!-- Compass wrapper to clip within container bounds -->
+        <div class="compass-wrapper">
+            <!-- Compass Background - Fixed within container -->
+            <div class="compass-background">
+                <svg class="compass-bg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="compassGradientBg" cx="50%" cy="50%">
+                    <stop offset="0%" style="stop-color:#4fb3d9;stop-opacity:0.2" />
+                    <stop offset="70%" style="stop-color:#11497B;stop-opacity:0.4" />
+                    <stop offset="100%" style="stop-color:#092844;stop-opacity:0.6" />
+                </radialGradient>
+                
+                <radialGradient id="needleGradient" cx="50%" cy="30%">
+                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                    <stop offset="50%" style="stop-color:#4fb3d9;stop-opacity:0.9" />
+                    <stop offset="100%" style="stop-color:#11497B;stop-opacity:0.8" />
+                </radialGradient>
+                
+                <filter id="glowBg">
+                    <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+                
+                <filter id="strongGlow">
+                    <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- Outer glow ring -->
+            <circle cx="150" cy="150" r="145" stroke="#4fb3d9" stroke-width="2" fill="none" opacity="0.3" />
+
+            <!-- Outer Circle -->
+            <circle cx="150" cy="150" r="140" stroke="#4fb3d9" stroke-width="6" fill="none" opacity="0.9" filter="url(#glowBg)" />
+            
+            <!-- Decorative middle rings -->
+            <circle cx="150" cy="150" r="130" stroke="#3D7EAA" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="5,5" />
+            
+            <!-- Middle Circle -->
+            <circle cx="150" cy="150" r="120" stroke="#3D7EAA" stroke-width="4" fill="none" opacity="0.7" />
+
+            <!-- Inner Circle with gradient fill -->
+            <circle cx="150" cy="150" r="100" stroke="#11497B" stroke-width="5" fill="url(#compassGradientBg)" filter="url(#glowBg)" />
+            
+            <!-- Decorative inner ring -->
+            <circle cx="150" cy="150" r="90" stroke="#4fb3d9" stroke-width="1" fill="none" opacity="0.4" stroke-dasharray="3,3" />
+
+            <!-- Degree tick marks (enhanced) -->
+            <g opacity="0.7">
+                <!-- Major ticks -->
+                <line x1="150" y1="50" x2="150" y2="70" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="150" y1="230" x2="150" y2="250" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="230" y1="150" x2="250" y2="150" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="50" y1="150" x2="70" y2="150" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                
+                <!-- Minor ticks (45 degree angles) -->
+                <line x1="194" y1="194" x2="206" y2="206" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="106" y1="194" x2="94" y2="206" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="194" y1="106" x2="206" y2="94" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="106" y1="106" x2="94" y2="94" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+            </g>
+
+            <!-- Decorative Cross Lines (enhanced) -->
+            <line x1="150" y1="20" x2="150" y2="280" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+            <line x1="20" y1="150" x2="280" y2="150" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+            
+            <!-- Diagonal decorative lines -->
+            <line x1="70" y1="70" x2="230" y2="230" stroke="#3D7EAA" stroke-width="1" opacity="0.3" stroke-dasharray="5,5" />
+            <line x1="230" y1="70" x2="70" y2="230" stroke="#3D7EAA" stroke-width="1" opacity="0.3" stroke-dasharray="5,5" />
+
+            <!-- Compass Points (enhanced) -->
+            <text x="135" y="45" font-size="32" fill="#11497B" filter="url(#strongGlow)" font-weight="bold" letter-spacing="2">N</text>
+            <text x="252" y="160" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">E</text>
+            <text x="140" y="280" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">S</text>
+            <text x="23" y="160" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">W</text>
+
+            <!-- Compass Needle - North (Bright with gradient) -->
+            <polygon points="150,150 143,55 150,45 157,55" fill="url(#needleGradient)" filter="url(#strongGlow)" />
+            <polygon points="150,150 146,60 150,50 154,60" fill="#ffffff" opacity="0.8" />
+            
+            <!-- Compass Needle - South (Dark) -->
+            <polygon points="150,150 143,245 150,255 157,245" fill="#092844" filter="url(#glowBg)" />
+            <polygon points="150,150 146,240 150,250 154,240" fill="#11497B" opacity="0.9" />
+            
+            <!-- East/West indicators (enhanced) -->
+            <polygon points="150,150 245,143 255,150 245,157" fill="#4fb3d9" opacity="0.7" filter="url(#glowBg)" />
+            <polygon points="150,150 55,143 45,150 55,157" fill="#3D7EAA" opacity="0.7" filter="url(#glowBg)" />
+
+            <!-- Center Pivot (enhanced) -->
+            <circle cx="150" cy="150" r="14" fill="url(#needleGradient)" stroke="#11497B" stroke-width="3" filter="url(#strongGlow)" />
+            <circle cx="150" cy="150" r="8" fill="#4fb3d9" stroke="#ffffff" stroke-width="1" opacity="0.9" />
+            <circle cx="150" cy="150" r="4" fill="#11497B" />
+            </svg>
+        </div>
+        </div>
+
+    <div class="header">
+            <div class="header-background-text">Digital North Star</div>
+            <h1>Hyper Customization</h1>
+            <div style="position: absolute; top: 30px; right: 30px; z-index: 3;">
+                <button class="btn btn-secondary" onclick="showOrderDatabase()" style="margin: 0;">
+                    📊 View Orders
+                </button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-step active" id="progress-1">
+                    <div class="progress-circle">1</div>
+                    <div class="progress-label">Requirements</div>
+                </div>
+                <div class="progress-step" id="progress-2">
+                    <div class="progress-circle">2</div>
+                    <div class="progress-label">Priorities</div>
+                </div>
+                <div class="progress-step" id="progress-3">
+                    <div class="progress-circle">3</div>
+                    <div class="progress-label">Review</div>
+                </div>
+                <div class="progress-step" id="progress-4">
+                    <div class="progress-circle">4</div>
+                    <div class="progress-label">Complete</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Application Requirements -->
+            <div class="step active" id="step1">
+                <h2>Step 1: Define Your Application</h2>
+                <p style="color: #666; margin-bottom: 30px;">Tell us about your pumping requirements</p>
+
+                <div class="form-group">
+                    <label for="waterVolume">Water Volume (liters/hour)</label>
+                    <input type="number" id="waterVolume" value="1000" min="100" max="10000" step="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="liftHeight">Lift Height (meters)</label>
+                    <input type="number" id="liftHeight" value="10" min="1" max="100" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="operatingHours">Operating Hours per Day</label>
+                    <input type="number" id="operatingHours" value="8" min="1" max="24" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="application">Application Type</label>
+                    <select id="application">
+                        <option value="industrial">Industrial Water Supply</option>
+                        <option value="agricultural">Agricultural Irrigation</option>
+                        <option value="municipal">Municipal Water Distribution</option>
+                        <option value="building">Building HVAC</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <div></div>
+                    <button class="btn btn-primary" onclick="goToStep(2)">Next: Set Priorities →</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Priority Sliders -->
+            <div class="step" id="step2">
+                <h2>Step 2: What Matters Most to You?</h2>
+                <p style="color: #666; margin-bottom: 30px;">Adjust the sliders to set your priorities. Quality is guaranteed to be high across all configurations.</p>
+
+                <div class="slider-container">
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">💰 Price Sensitivity</span>
+                            <span class="slider-value" id="priceValue">50</span>
+                        </div>
+                        <input type="range" id="priceSlider" min="0" max="100" value="50" oninput="updateSliders()">
+                        <small style="color: #666;">Lower cost vs. other benefits</small>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">⚡ Energy Efficiency</span>
+                            <span class="slider-value" id="efficiencyValue">50</span>
+                        </div>
+                        <input type="range" id="efficiencySlider" min="0" max="100" value="50" oninput="updateSliders()">
+                        <small style="color: #666;">Lower lifetime CO₂ impact through efficiency</small>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">🌱 Product CO₂ Impact</span>
+                            <span class="slider-value" id="co2Value">50</span>
+                        </div>
+                        <input type="range" id="co2Slider" min="0" max="100" value="50" oninput="updateSliders()">
+                        <small style="color: #666;">Lower manufacturing and material emissions</small>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">🚚 Lead Time</span>
+                            <span class="slider-value" id="leadTimeValue">50</span>
+                        </div>
+                        <input type="range" id="leadTimeSlider" min="0" max="100" value="50" oninput="updateSliders()">
+                        <small style="color: #666;">Faster delivery to your site</small>
+                    </div>
+                </div>
+
+                <div class="changes-container" id="changesContainer">
+                    <div class="changes-title">Trade-off Impact</div>
+                    <div id="impactsList"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)">Review Configuration →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Configuration Summary -->
+            <div class="step" id="step3">
+                <h2>Step 3: Your Perfect Grundfos Solution</h2>
+                <p style="color: #666; margin-bottom: 30px;">Based on your requirements, we've selected the ideal Grundfos pump for your application</p>
+
+                <!-- Trade-off Impact Summary - Expandable -->
+                <div class="expandable-section collapsed" style="background: #F8FAFB; border: 3px solid #11497B;">
+                    <div class="expandable-header" onclick="toggleSection(this)" style="background: #F8FAFB;">
+                        <div class="expandable-title">
+                            <h3 style="margin: 0; color: #11497B; display: flex; align-items: center;">
+                                <span style="font-size: 1.5em; margin-right: 10px;">⚖️</span>
+                                Your Trade-Off Impact Summary
+                            </h3>
+                        </div>
+                        <span class="expandable-toggle">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="color: #31383F; margin-bottom: 25px;">See how your priority choices have affected the final configuration compared to our standard offering</p>
+                        
+                        <div id="tradeoffSummary" style="display: grid; gap: 20px;">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sustainability Impact for Customer - Expandable -->
+                <div class="expandable-section collapsed" style="background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%); box-shadow: 0 4px 20px rgba(46, 125, 50, 0.3);">
+                    <div class="expandable-header" onclick="toggleSection(this)" style="background: transparent;">
+                        <div class="expandable-title">
+                            <h3 style="margin: 0; color: white; display: flex; align-items: center;">
+                                <span style="font-size: 1.5em; margin-right: 10px;">🌍</span>
+                                Your Sustainability Impact
+                            </h3>
+                        </div>
+                        <span class="expandable-toggle" style="color: white;">▼</span>
+                    </div>
+                    <div class="expandable-content" style="color: white;">
+                        <p style="margin: 0 0 25px 0; opacity: 0.95;">Environmental benefits of your pump choice over its 10-year lifecycle</p>
+                        
+                        <div id="customerSustainability" style="display: grid; gap: 20px;">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cards - Expandable -->
+                <div class="expandable-section collapsed" style="background: #FFFFFF; border: 2px solid #E0E4E8;">
+                    <div class="expandable-header" onclick="toggleSection(this)">
+                        <div class="expandable-title">
+                            <h3 style="margin: 0; color: #11497B;">📊 Key Metrics</h3>
+                        </div>
+                        <span class="expandable-toggle">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-label">Estimated Price</div>
+                                <div class="summary-value" id="finalPrice">€8,500</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-label">Lead Time</div>
+                                <div class="summary-value" id="finalLeadTime">8</div>
+                                <div class="summary-unit">weeks</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-label">Product CO₂</div>
+                                <div class="summary-value" id="finalProductCO2">850</div>
+                                <div class="summary-unit">kg CO₂e</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-label">10-Year Efficiency Cost</div>
+                                <div class="summary-value" id="finalEfficiencyCost">€12,400</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Details - Expandable -->
+                <div class="expandable-section collapsed" style="background: #FFFFFF; border: 2px solid #E0E4E8;">
+                    <div class="expandable-header" onclick="toggleSection(this)">
+                        <div class="expandable-title">
+                            <h3 style="margin: 0; color: #11497B;">⚙️ Configuration Details</h3>
+                        </div>
+                        <span class="expandable-toggle">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <table class="spec-table">
+                            <tr>
+                                <th>Feature</th>
+                                <th>Specification</th>
+                            </tr>
+                            <tbody id="configTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Application Requirements - Expandable -->
+                <div class="expandable-section collapsed" style="background: #FFFFFF; border: 2px solid #E0E4E8;">
+                    <div class="expandable-header" onclick="toggleSection(this)">
+                        <div class="expandable-title">
+                            <h3 style="margin: 0; color: #11497B;">📋 Application Requirements</h3>
+                        </div>
+                        <span class="expandable-toggle">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <table class="spec-table">
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Value</th>
+                            </tr>
+                            <tbody id="requirementsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 40px;">
+                    <button class="btn btn-secondary" onclick="goToStep(2)">← Adjust Priorities</button>
+                    <button class="btn btn-success" onclick="placeOrder()">🛒 Place Order</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Order Confirmation -->
+            <div class="step" id="step4">
+                <div class="order-confirmation">
+                    <h2>✅ Order Confirmed!</h2>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">Thank you for your order. Your custom pump is being prepared.</p>
+                    
+                    <div class="order-number">
+                        Order #<span id="orderNumber"></span>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 30px; border-radius: 12px; margin: 30px 0; text-align: left;">
+                        <h3 style="margin-bottom: 20px;">What happens next?</h3>
+                        <div style="margin-bottom: 15px;">
+                            <strong>📧 Email Confirmation:</strong> You'll receive a detailed order confirmation within 24 hours
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>🏭 Production:</strong> Your pump will be manufactured according to your specifications
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>🚚 Delivery:</strong> Estimated delivery in <strong id="confirmLeadTime"></strong> weeks
+                        </div>
+                        <div>
+                            <strong>🔧 Installation:</strong> Technical support and installation guidance included
+                        </div>
+                    </div>
+
+                    <div class="summary-grid" id="finalSummary"></div>
+
+                    <button class="btn btn-primary" onclick="resetConfigurator()" style="margin-top: 30px;">
+                        Configure Another Pump
+                    </button>
+                    <button class="btn btn-secondary" onclick="showOrderDatabase()" style="margin-top: 30px; margin-left: 10px;">
+                        📊 View All Orders
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Database Page -->
+    <div class="container" id="orderDatabasePage" style="display: none;">
+        <div class="header">
+            <!-- Compass Background -->
+            <div class="compass-background">
+                <svg class="compass-bg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <filter id="glowBg2" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="strongGlow2" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <linearGradient id="needleGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4fb3d9;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#11497B;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Outer Circle -->
+                    <circle cx="150" cy="150" r="140" fill="none" stroke="#11497B" stroke-width="3" opacity="0.4" />
+                    <circle cx="150" cy="150" r="130" fill="none" stroke="#4fb3d9" stroke-width="2" opacity="0.5" stroke-dasharray="5,5" />
+                    <circle cx="150" cy="150" r="115" fill="none" stroke="#3D7EAA" stroke-width="1.5" opacity="0.4" />
+                    
+                    <!-- Degree Markers -->
+                    <g opacity="0.6">
+                        <line x1="150" y1="15" x2="150" y2="35" stroke="#11497B" stroke-width="3" />
+                        <line x1="265" y1="150" x2="285" y2="150" stroke="#11497B" stroke-width="2.5" />
+                        <line x1="150" y1="265" x2="150" y2="285" stroke="#11497B" stroke-width="2.5" />
+                        <line x1="15" y1="150" x2="35" y2="150" stroke="#11497B" stroke-width="2.5" />
+                    </g>
+
+                    <!-- Decorative Cross Lines -->
+                    <line x1="150" y1="20" x2="150" y2="280" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+                    <line x1="20" y1="150" x2="280" y2="150" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+
+                    <!-- Compass Points -->
+                    <text x="135" y="45" font-size="32" fill="#11497B" filter="url(#strongGlow2)" font-weight="bold" letter-spacing="2">N</text>
+                    <text x="252" y="160" font-size="26" fill="#11497B" filter="url(#glowBg2)" font-weight="bold">E</text>
+                    <text x="140" y="280" font-size="26" fill="#11497B" filter="url(#glowBg2)" font-weight="bold">S</text>
+                    <text x="23" y="160" font-size="26" fill="#11497B" filter="url(#glowBg2)" font-weight="bold">W</text>
+
+                    <!-- Compass Needle - North -->
+                    <polygon points="150,150 143,55 150,45 157,55" fill="url(#needleGradient2)" filter="url(#strongGlow2)" />
+                    <polygon points="150,150 146,60 150,50 154,60" fill="#ffffff" opacity="0.8" />
+                    
+                    <!-- Compass Needle - South -->
+                    <polygon points="150,150 143,245 150,255 157,245" fill="#092844" filter="url(#glowBg2)" />
+                    <polygon points="150,150 146,240 150,250 154,240" fill="#11497B" opacity="0.9" />
+
+                    <!-- Center Pivot -->
+                    <circle cx="150" cy="150" r="14" fill="url(#needleGradient2)" stroke="#11497B" stroke-width="3" filter="url(#strongGlow2)" />
+                    <circle cx="150" cy="150" r="8" fill="#4fb3d9" stroke="#ffffff" stroke-width="1" opacity="0.9" />
+                    <circle cx="150" cy="150" r="4" fill="#11497B" />
+                </svg>
+            </div>
+            
+            <div style="text-align: center; position: relative; z-index: 2;">
+                <h1>📊 Order Database</h1>
+                <p>View and manage all placed orders</p>
+            </div>
+            <div style="position: absolute; top: 30px; right: 30px; z-index: 3;">
+                <button class="btn btn-secondary" onclick="showConfigurator()" style="margin: 0;">
+                    ← Back to Configurator
+                </button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 2.5em; font-weight: 700; color: #11497B;" id="totalOrders">0</div>
+                    <div style="color: #31383F; font-size: 1.1em;">Total Orders</div>
+                </div>
+                <div>
+                    <div style="font-size: 2.5em; font-weight: 700; color: #2d7a3e;" id="totalRevenue">€0</div>
+                    <div style="color: #31383F; font-size: 1.1em;">Total Revenue</div>
+                </div>
+                <div>
+                    <div style="font-size: 2.5em; font-weight: 700; color: #c9585a;" id="avgLeadTime">0</div>
+                    <div style="color: #31383F; font-size: 1.1em;">Avg Lead Time (weeks)</div>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="showGrundfosSustainability()" style="margin: 0;">
+                        🌍 Sustainability Impact
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                <input type="text" id="searchOrders" placeholder="Search orders by number, product, or application..." 
+                       style="flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em;"
+                       oninput="filterOrders()">
+                <select id="filterApplication" onchange="filterOrders()" style="padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em;">
+                    <option value="">All Applications</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="agricultural">Agricultural</option>
+                    <option value="municipal">Municipal</option>
+                    <option value="building">Building HVAC</option>
+                </select>
+                <button class="btn btn-secondary" onclick="exportOrders()">📥 Export CSV</button>
+            </div>
+
+            <div id="ordersTableContainer">
+                <table class="spec-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Application</th>
+                            <th>Flow Rate</th>
+                            <th>Price</th>
+                            <th>Lead Time</th>
+                            <th>CO₂</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                                No orders yet. Configure and place your first order!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; border-radius: 20px; max-width: 1600px; width: 100%; max-height: 90vh; overflow-y: auto;">
+            <div style="background: linear-gradient(135deg, #11497B 0%, #092844 100%); color: white; padding: 30px; border-radius: 20px 20px 0 0;">
+                <h2 style="margin: 0;">Order Details</h2>
+            </div>
+            <div style="padding: 30px;" id="orderModalContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+            <div style="padding: 0 30px 30px 30px; display: flex; justify-content: space-between;">
+                <button class="btn btn-primary" onclick="showProductionWorkflow()" id="planOrderBtn">
+                    🏭 Plan Order
+                </button>
+                <button class="btn btn-secondary" onclick="closeOrderModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Production Workflow Modal -->
+    <div id="workflowModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1001; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; border-radius: 20px; max-width: 1600px; width: 100%; max-height: 90vh; overflow-y: auto;">
+            <div style="background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%); color: white; padding: 30px; border-radius: 20px 20px 0 0;">
+                <h2 style="margin: 0;">Production Workflow</h2>
+                <p style="margin: 10px 0 0 0; opacity: 0.95;" id="workflowOrderNumber"></p>
+            </div>
+            <div style="padding: 30px;" id="workflowContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+            <div style="padding: 0 30px 30px 30px; text-align: right;">
+                <button class="btn btn-secondary" onclick="closeWorkflowModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grundfos Sustainability Modal -->
+    <div id="grundfosSustainabilityModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1001; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: white; border-radius: 20px; max-width: 1600px; width: 100%; max-height: 90vh; overflow-y: auto;">
+            <div style="background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%); color: white; padding: 30px; border-radius: 20px 20px 0 0;">
+                <h2 style="margin: 0;">🌍 Grundfos Sustainability Impact</h2>
+                <p style="margin: 10px 0 0 0; opacity: 0.95;">Environmental impact across all orders</p>
+            </div>
+            <div style="padding: 30px;" id="grundfosSustainabilityContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+            <div style="padding: 0 30px 30px 30px; text-align: right;">
+                <button class="btn btn-secondary" onclick="closeGrundfosSustainabilityModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let configuration = {
+            material: 'standard',
+            production: 'standard',
+            components: 'new',
+            motor: 'standard'
+        };
+
+        // Order database storage
+        let orders = [];
+        let currentOrderForWorkflow = null;
+
+        // Load orders from localStorage on page load
+        function loadOrders() {
+            const savedOrders = localStorage.getItem('grundfosOrders');
+            if (savedOrders) {
+                orders = JSON.parse(savedOrders);
+                updateOrderDatabase();
+            }
+        }
+
+        // Save orders to localStorage
+        function saveOrders() {
+            localStorage.setItem('grundfosOrders', JSON.stringify(orders));
+        }
+
+        // Show/hide pages
+        function showOrderDatabase() {
+            document.getElementById('configuratorPage').style.display = 'none';
+            document.getElementById('orderDatabasePage').style.display = 'block';
+            updateOrderDatabase();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showConfigurator() {
+            document.getElementById('orderDatabasePage').style.display = 'none';
+            document.getElementById('configuratorPage').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Update order database display
+        function updateOrderDatabase() {
+            if (orders.length === 0) {
+                document.getElementById('ordersTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                            No orders yet. Configure and place your first order!
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('totalOrders').textContent = '0';
+                document.getElementById('totalRevenue').textContent = '€0';
+                document.getElementById('avgLeadTime').textContent = '0';
+                return;
+            }
+
+            // Calculate statistics
+            const totalRevenue = orders.reduce((sum, order) => sum + order.price, 0);
+            const avgLeadTime = orders.reduce((sum, order) => sum + order.leadTime, 0) / orders.length;
+
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalRevenue').textContent = `€${totalRevenue.toLocaleString()}`;
+            document.getElementById('avgLeadTime').textContent = avgLeadTime.toFixed(1);
+
+            filterOrders();
+        }
+
+        // Filter orders based on search and application
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchOrders').value.toLowerCase();
+            const appFilter = document.getElementById('filterApplication').value;
+
+            let filteredOrders = orders;
+
+            if (searchTerm) {
+                filteredOrders = filteredOrders.filter(order => 
+                    order.orderNumber.toLowerCase().includes(searchTerm) ||
+                    order.product.model.toLowerCase().includes(searchTerm) ||
+                    order.product.series.toLowerCase().includes(searchTerm) ||
+                    order.application.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (appFilter) {
+                filteredOrders = filteredOrders.filter(order => order.applicationType === appFilter);
+            }
+
+            displayOrders(filteredOrders);
+        }
+
+        // Display orders in table
+        function displayOrders(ordersToDisplay) {
+            if (ordersToDisplay.length === 0) {
+                document.getElementById('ordersTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                            No orders match your filters.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const tableBody = document.getElementById('ordersTableBody');
+            tableBody.innerHTML = ordersToDisplay.map(order => `
+                <tr style="cursor: pointer;" onclick="showOrderDetails('${order.orderNumber}')">
+                    <td><strong>${order.orderNumber}</strong></td>
+                    <td>${order.date}</td>
+                    <td>${order.product.model}</td>
+                    <td>${order.application}</td>
+                    <td>${order.flowRate}</td>
+                    <td><strong>€${order.price.toLocaleString()}</strong></td>
+                    <td>${order.leadTime} weeks</td>
+                    <td>${order.co2.toLocaleString()} kg</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9em;" 
+                                onclick="event.stopPropagation(); deleteOrder('${order.orderNumber}')">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Show order details in modal
+        function showOrderDetails(orderNumber) {
+            const order = orders.find(o => o.orderNumber === orderNumber);
+            if (!order) return;
+
+            // Store current order for workflow generation
+            currentOrderForWorkflow = order;
+
+            // Determine product image based on series
+            let productImage = '';
+            if (order.product.series.includes('CR')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157609';
+            } else if (order.product.series.includes('SP')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157583';
+            } else if (order.product.series.includes('TP') || order.product.series.includes('NK')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157599';
+            } else if (order.product.series.includes('MAGNA') || order.product.series.includes('UPS')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157545';
+            }
+
+            const modalContent = document.getElementById('orderModalContent');
+            modalContent.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="font-size: 1.5em; font-weight: 700; color: #11497B; margin-bottom: 10px;">
+                        ${order.orderNumber}
+                    </div>
+                    <div style="color: #31383F;">Ordered on ${order.date}</div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%); color: white; padding: 25px; border-radius: 12px; margin-bottom: 25px;">
+                    <h3 style="margin: 0 0 15px 0;">Grundfos Product</h3>
+                    <div style="display: grid; grid-template-columns: ${productImage ? 'minmax(150px, 200px) 1fr' : '1fr'}; gap: 20px;">
+                        ${productImage ? `
+                            <div style="display: flex; align-items: center; justify-content: center; background: white; border-radius: 8px; padding: 10px;">
+                                <img src="${productImage}" alt="${order.product.model}" style="max-width: 100%; max-height: 150px; object-fit: contain;" onerror="this.parentElement.style.display='none'; this.parentElement.parentElement.style.gridTemplateColumns='1fr';">
+                            </div>
+                        ` : ''}
+                        <div>
+                            <div style="font-size: 1.8em; font-weight: 700; margin-bottom: 5px;">${order.product.model}</div>
+                            <div style="font-size: 1.1em; opacity: 0.95;">${order.product.series}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                    <div class="summary-card" style="background: linear-gradient(135deg, #11497B 0%, #092844 100%);">
+                        <div class="summary-label">Price</div>
+                        <div class="summary-value">€${order.price.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-card" style="background: linear-gradient(135deg, #11497B 0%, #092844 100%);">
+                        <div class="summary-label">Lead Time</div>
+                        <div class="summary-value">${order.leadTime}</div>
+                        <div class="summary-unit">weeks</div>
+                    </div>
+                    <div class="summary-card" style="background: linear-gradient(135deg, #11497B 0%, #092844 100%);">
+                        <div class="summary-label">Product CO₂</div>
+                        <div class="summary-value">${order.co2.toLocaleString()}</div>
+                        <div class="summary-unit">kg CO₂e</div>
+                    </div>
+                    <div class="summary-card" style="background: linear-gradient(135deg, #11497B 0%, #092844 100%);">
+                        <div class="summary-label">10-Year TCO</div>
+                        <div class="summary-value">€${order.tco.toLocaleString()}</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; margin-bottom: 25px;">
+                    <div>
+                        <h3 style="margin-bottom: 15px;">Application Requirements</h3>
+                        <table class="spec-table" style="width: 100%;">
+                            <tr><td><strong>Application Type</strong></td><td>${order.application}</td></tr>
+                            <tr><td><strong>Flow Rate</strong></td><td>${order.flowRate}</td></tr>
+                            <tr><td><strong>Lift Height</strong></td><td>${order.liftHeight} m</td></tr>
+                            <tr><td><strong>Operating Hours</strong></td><td>${order.operatingHours} hours/day</td></tr>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h3 style="margin-bottom: 15px;">Product Specifications</h3>
+                        <table class="spec-table" style="width: 100%;">
+                            <tr><td><strong>Motor Power</strong></td><td>${order.product.power}</td></tr>
+                            <tr><td><strong>Motor Type</strong></td><td>${order.motorType}</td></tr>
+                            <tr><td><strong>Material</strong></td><td>${order.material}</td></tr>
+                            <tr><td><strong>Production</strong></td><td>${order.production}</td></tr>
+                            <tr><td><strong>Components</strong></td><td>${order.components}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Key Features</h3>
+                <div style="background: #F8FAFB; padding: 20px; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                    ${order.product.features.map(feature => `
+                        <div style="display: flex; align-items: start;">
+                            <span style="color: #11497B; margin-right: 10px; font-size: 1.2em; flex-shrink: 0;">✓</span>
+                            <span>${feature}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+            currentOrderForWorkflow = null;
+        }
+
+        function showProductionWorkflow() {
+            if (!currentOrderForWorkflow) return;
+
+            const order = currentOrderForWorkflow;
+            document.getElementById('workflowOrderNumber').textContent = `Order ${order.orderNumber} - ${order.product.model}`;
+
+            const workflow = generateProductionWorkflow(order);
+            displayProductionWorkflow(workflow);
+
+            document.getElementById('workflowModal').style.display = 'flex';
+        }
+
+        function closeWorkflowModal() {
+            document.getElementById('workflowModal').style.display = 'none';
+        }
+
+        function showGrundfosSustainability() {
+            generateGrundfosSustainabilityReport();
+            document.getElementById('grundfosSustainabilityModal').style.display = 'flex';
+        }
+
+        function closeGrundfosSustainabilityModal() {
+            document.getElementById('grundfosSustainabilityModal').style.display = 'none';
+        }
+
+        function generateGrundfosSustainabilityReport() {
+            if (orders.length === 0) {
+                document.getElementById('grundfosSustainabilityContent').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #999;">
+                        No orders yet. Sustainability metrics will appear once orders are placed.
+                    </div>
+                `;
+                return;
+            }
+
+            // Aggregate sustainability metrics across all orders
+            let totalManufacturingCO2 = 0;
+            let totalOperationalCO2 = 0;
+            let totalEnergySavings = 0;
+            let greenSteelOrders = 0;
+            let refurbishedComponentsOrders = 0;
+            let premiumEfficiencyOrders = 0;
+            let localProductionOrders = 0;
+
+            const baseline = getBaselineMetrics();
+
+            orders.forEach(order => {
+                // Manufacturing CO2
+                totalManufacturingCO2 += order.co2;
+                
+                // Calculate operational CO2 savings (assuming 0.5 kg CO2 per kWh)
+                const baselineKwh = (baseline.energyCost / 0.12); // €0.12/kWh
+                const orderKwh = (order.energyCost / 0.12);
+                const co2Saved = (baselineKwh - orderKwh) * 0.5;
+                totalOperationalCO2 += co2Saved;
+                
+                // Energy savings
+                totalEnergySavings += (baseline.energyCost - order.energyCost);
+                
+                // Count sustainable choices
+                if (order.material && order.material.includes('Green')) greenSteelOrders++;
+                if (order.components && order.components.includes('Refurbished')) refurbishedComponentsOrders++;
+                if (order.motorType && (order.motorType.includes('IE5') || order.motorType.includes('IE4'))) premiumEfficiencyOrders++;
+                if (order.production && order.production.includes('Local')) localProductionOrders++;
+            });
+
+            const totalCO2Impact = totalOperationalCO2 - (totalManufacturingCO2 - (baseline.co2 * orders.length));
+            const avgCO2PerOrder = totalManufacturingCO2 / orders.length;
+
+            // Calculate equivalencies
+            const treesEquivalent = Math.abs(totalCO2Impact) / 21; // 1 tree absorbs ~21kg CO2/year
+            const carsEquivalent = Math.abs(totalCO2Impact) / 4600; // Average car emits 4.6 tons/year
+
+            const content = document.getElementById('grundfosSustainabilityContent');
+            content.innerHTML = `
+                <!-- Summary Cards -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div style="background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%); color: white; padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Total Orders</div>
+                        <div style="font-size: 2.5em; font-weight: 700;">${orders.length}</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%); color: white; padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Total Manufacturing CO₂</div>
+                        <div style="font-size: 2.5em; font-weight: 700;">${(totalManufacturingCO2 / 1000).toFixed(1)}</div>
+                        <div style="font-size: 0.8em; opacity: 0.8;">tons CO₂e</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #7b1fa2 0%, #ab47bc 100%); color: white; padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">10-Year Energy Savings</div>
+                        <div style="font-size: 2.5em; font-weight: 700;">€${Math.abs(totalEnergySavings).toLocaleString()}</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f57c00 0%, #ffa726 100%); color: white; padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Avg CO₂/Order</div>
+                        <div style="font-size: 2.5em; font-weight: 700;">${avgCO2PerOrder.toFixed(0)}</div>
+                        <div style="font-size: 0.8em; opacity: 0.8;">kg CO₂e</div>
+                    </div>
+                </div>
+
+                <!-- Sustainable Configuration Adoption -->
+                <div style="background: #f8f9fa; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+                    <h3 style="margin: 0 0 20px 0; color: #2e7d32;">♻️ Sustainable Configuration Adoption</h3>
+                    <div style="display: grid; gap: 15px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-weight: 600;">🌱 Green Steel Orders</span>
+                                <span style="font-weight: 700; color: #2e7d32;">${greenSteelOrders} / ${orders.length}</span>
+                            </div>
+                            <div style="background: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, #2e7d32, #66bb6a); height: 100%; width: ${(greenSteelOrders / orders.length * 100).toFixed(0)}%; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">${(greenSteelOrders / orders.length * 100).toFixed(0)}% adoption rate</div>
+                        </div>
+                        
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-weight: 600;">🔄 Refurbished Components</span>
+                                <span style="font-weight: 700; color: #2e7d32;">${refurbishedComponentsOrders} / ${orders.length}</span>
+                            </div>
+                            <div style="background: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, #2e7d32, #66bb6a); height: 100%; width: ${(refurbishedComponentsOrders / orders.length * 100).toFixed(0)}%; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">${(refurbishedComponentsOrders / orders.length * 100).toFixed(0)}% adoption rate</div>
+                        </div>
+                        
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-weight: 600;">⚡ Premium Efficiency Motors (IE4/IE5)</span>
+                                <span style="font-weight: 700; color: #2e7d32;">${premiumEfficiencyOrders} / ${orders.length}</span>
+                            </div>
+                            <div style="background: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, #2e7d32, #66bb6a); height: 100%; width: ${(premiumEfficiencyOrders / orders.length * 100).toFixed(0)}%; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">${(premiumEfficiencyOrders / orders.length * 100).toFixed(0)}% adoption rate</div>
+                        </div>
+                        
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-weight: 600;">🌍 Local/Regional Production</span>
+                                <span style="font-weight: 700; color: #2e7d32;">${localProductionOrders} / ${orders.length}</span>
+                            </div>
+                            <div style="background: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, #2e7d32, #66bb6a); height: 100%; width: ${(localProductionOrders / orders.length * 100).toFixed(0)}%; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">${(localProductionOrders / orders.length * 100).toFixed(0)}% adoption rate - reduced transport emissions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environmental Impact -->
+                <div style="background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%); color: white; border-radius: 12px; padding: 30px; margin-bottom: 30px;">
+                    <h3 style="margin: 0 0 20px 0;">🌍 Total Environmental Impact (10-Year Lifecycle)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div style="background: rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 20px;">
+                            <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Manufacturing Emissions</div>
+                            <div style="font-size: 2em; font-weight: 700;">${(totalManufacturingCO2 / 1000).toFixed(2)} tons</div>
+                            <div style="font-size: 0.85em; opacity: 0.85; margin-top: 5px;">CO₂e from production</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 20px;">
+                            <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Operational Savings vs Standard</div>
+                            <div style="font-size: 2em; font-weight: 700;">${totalOperationalCO2 > 0 ? '-' : '+'}${Math.abs(totalOperationalCO2 / 1000).toFixed(2)} tons</div>
+                            <div style="font-size: 0.85em; opacity: 0.85; margin-top: 5px;">CO₂e from efficient operation</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 20px;">
+                            <div style="font-size: 0.9em; opacity: 0.9; margin-bottom: 8px;">Net Impact vs Standard</div>
+                            <div style="font-size: 2em; font-weight: 700;">${totalCO2Impact > 0 ? '-' : '+'}${Math.abs(totalCO2Impact / 1000).toFixed(2)} tons</div>
+                            <div style="font-size: 0.85em; opacity: 0.85; margin-top: 5px;">Total CO₂e difference</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-World Equivalencies -->
+                <div style="background: #f8f9fa; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+                    <h3 style="margin: 0 0 20px 0; color: #2e7d32;">📊 Real-World Impact Equivalencies</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                        <div style="background: white; border: 2px solid #66bb6a; border-radius: 12px; padding: 20px; text-align: center;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">🌳</div>
+                            <div style="font-size: 2em; font-weight: 700; color: #2e7d32; margin-bottom: 5px;">${treesEquivalent.toFixed(0)}</div>
+                            <div style="color: #666;">Tree-years of CO₂ ${totalCO2Impact > 0 ? 'absorption equivalent' : 'needed to offset'}</div>
+                            <div style="font-size: 0.85em; color: #999; margin-top: 8px;">(1 tree absorbs ~21 kg CO₂/year)</div>
+                        </div>
+                        <div style="background: white; border: 2px solid #66bb6a; border-radius: 12px; padding: 20px; text-align: center;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">🚗</div>
+                            <div style="font-size: 2em; font-weight: 700; color: #2e7d32; margin-bottom: 5px;">${carsEquivalent.toFixed(2)}</div>
+                            <div style="color: #666;">Years of average car driving ${totalCO2Impact > 0 ? 'saved' : 'equivalent'}</div>
+                            <div style="font-size: 0.85em; color: #999; margin-top: 8px;">(avg. car emits 4.6 tons CO₂/year)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grundfos Commitments -->
+                <div style="background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%); color: white; border-radius: 12px; padding: 25px;">
+                    <h3 style="margin: 0 0 15px 0;">🎯 Grundfos Sustainability Commitments</h3>
+                    <div style="display: grid; gap: 12px;">
+                        <div style="display: flex; align-items: start;">
+                            <span style="font-size: 1.5em; margin-right: 12px;">✓</span>
+                            <div>
+                                <strong>Carbon Neutral by 2025:</strong> All Grundfos operations worldwide achieving net-zero emissions
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: start;">
+                            <span style="font-size: 1.5em; margin-right: 12px;">✓</span>
+                            <div>
+                                <strong>Circular Economy:</strong> ${refurbishedComponentsOrders} orders supporting product lifecycle extension and waste reduction
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: start;">
+                            <span style="font-size: 1.5em; margin-right: 12px;">✓</span>
+                            <div>
+                                <strong>Green Steel Initiative:</strong> ${greenSteelOrders} orders utilizing low-carbon steel with 50% recycled content
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: start;">
+                            <span style="font-size: 1.5em; margin-right: 12px;">✓</span>
+                            <div>
+                                <strong>Energy Efficiency Leadership:</strong> ${premiumEfficiencyOrders} premium efficiency motors saving ${Math.abs(totalEnergySavings).toLocaleString()}€ in customer energy costs
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: start;">
+                            <span style="font-size: 1.5em; margin-right: 12px;">✓</span>
+                            <div>
+                                <strong>Local Production:</strong> ${localProductionOrders} orders with regional manufacturing reducing transport emissions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateProductionWorkflow(order) {
+            const workflow = [];
+
+            // Step 1: Order Processing & Planning
+            const planningDuration = order.production.includes('Express') ? '1 day' : '2-3 days';
+            workflow.push({
+                icon: '📋',
+                title: 'Order Processing & Planning',
+                description: 'Order validated, materials planned, and production scheduled',
+                duration: planningDuration,
+                details: [
+                    { label: 'Order Validation', value: 'Technical specs confirmed' },
+                    { label: 'BOM Generation', value: 'Bill of materials created' },
+                    { label: 'Capacity Check', value: order.production.includes('Express') ? 'Priority slot allocated' : 'Standard scheduling' }
+                ],
+                substeps: [
+                    'Customer requirements validated against product specifications',
+                    'Material availability confirmed with supply chain',
+                    'Production slot reserved in manufacturing schedule',
+                    order.production.includes('Express') ? 'Priority flag set for expedited processing' : 'Standard production queue assigned'
+                ]
+            });
+
+            // Step 2: Material Procurement
+            const materialLead = order.material.includes('Green Steel') ? '5-7 days' : 
+                                order.production.includes('Express') ? '2-3 days' : '3-5 days';
+            const materialAlerts = [];
+            
+            if (order.material.includes('Green Steel')) {
+                materialAlerts.push({
+                    icon: '♻️',
+                    text: 'Green steel sourced from certified low-carbon suppliers with extended lead time'
+                });
+            }
+            
+            if (order.components.includes('Refurbished')) {
+                materialAlerts.push({
+                    icon: '🔄',
+                    text: 'Refurbished components require quality inspection and certification process'
+                });
+            }
+
+            workflow.push({
+                icon: '📦',
+                title: 'Material Procurement',
+                description: 'Source and receive materials based on configuration',
+                duration: materialLead,
+                details: [
+                    { label: 'Steel Type', value: order.material },
+                    { label: 'Motor Type', value: order.motorType },
+                    { label: 'Components', value: order.components },
+                    { label: 'Supplier', value: order.production.includes('Local') ? 'Regional suppliers' : 'Global supply chain' }
+                ],
+                substeps: [
+                    `Purchase orders issued to ${order.production.includes('Local') ? 'regional' : 'approved'} suppliers`,
+                    order.material.includes('Green Steel') ? 'Green steel with carbon footprint certificates' : 'Standard steel from inventory',
+                    `${order.motorType} motor ordered from motor manufacturer`,
+                    order.components.includes('Refurbished') ? 'Certified refurbished components quality tested' : 'New components from stock',
+                    'Incoming quality inspection for all materials'
+                ],
+                alerts: materialAlerts
+            });
+
+            // Step 3: Manufacturing
+            const mfgDuration = order.production.includes('Express') ? '3-5 days' : '5-8 days';
+            const mfgLocation = order.production.includes('Local') ? 'Local/Regional Manufacturing Facility' : 
+                               order.production.includes('Express') ? 'Express Production Line' : 'Standard Production Facility';
+
+            workflow.push({
+                icon: '🏭',
+                title: 'Manufacturing & Assembly',
+                description: 'Pump assembly with quality control at each stage',
+                duration: mfgDuration,
+                details: [
+                    { label: 'Facility', value: mfgLocation },
+                    { label: 'Production Type', value: order.production },
+                    { label: 'Quality Standard', value: 'ISO 9001 Certified' },
+                    { label: 'Testing Protocol', value: 'Full performance testing' }
+                ],
+                substeps: [
+                    'Hydraulic components machined to specifications',
+                    order.material.includes('Green Steel') ? 'Green steel components fabricated with low-carbon welding' : 'Standard steel components fabricated',
+                    'Motor integrated and electrical connections completed',
+                    'Mechanical assembly with precision torque specifications',
+                    'Internal pressure testing and leak detection',
+                    'Performance testing at rated flow and pressure',
+                    'Vibration and noise level measurements',
+                    'Final quality inspection and sign-off'
+                ],
+                alerts: order.production.includes('Express') ? [{
+                    icon: '⚡',
+                    text: 'Express production: Dedicated production line with priority resource allocation'
+                }] : []
+            });
+
+            // Step 4: Testing & Certification
+            workflow.push({
+                icon: '🔬',
+                title: 'Testing & Certification',
+                description: 'Comprehensive testing and quality certification',
+                duration: '1-2 days',
+                details: [
+                    { label: 'Performance Test', value: `${order.flowRate} at ${order.liftHeight}m head` },
+                    { label: 'Efficiency Test', value: order.motorType.includes('IE5') ? 'Ultra-premium efficiency verified' : 'Standard efficiency verified' },
+                    { label: 'Certificates', value: 'CE, ISO 9001' },
+                    { label: 'Documentation', value: 'Test reports & certificates' }
+                ],
+                substeps: [
+                    'Factory acceptance test (FAT) performed',
+                    `Flow rate verified: ${order.flowRate}`,
+                    `Head pressure verified: ${order.liftHeight}m`,
+                    order.motorType.includes('IE5') ? 'Motor efficiency measured and certified at IE5 level' : 
+                    order.motorType.includes('IE4') ? 'Motor efficiency measured and certified at IE4 level' : 
+                    'Motor efficiency verified',
+                    'Electrical safety testing completed',
+                    'CE marking and compliance documentation',
+                    'Product datasheet and O&M manual prepared'
+                ]
+            });
+
+            // Step 5: Packaging & Preparation
+            workflow.push({
+                icon: '📦',
+                title: 'Packaging & Dispatch Preparation',
+                description: 'Secure packaging and freight documentation',
+                duration: '1 day',
+                details: [
+                    { label: 'Packaging Type', value: 'Export-grade wooden crate' },
+                    { label: 'Protection', value: 'Shock-absorbing materials' },
+                    { label: 'Documentation', value: 'Shipping docs & manuals' },
+                    { label: 'Labeling', value: 'Handling instructions applied' }
+                ],
+                substeps: [
+                    'Pump drained and prepared for shipping',
+                    'Protective caps installed on all openings',
+                    'Shock-absorbing packaging materials applied',
+                    'Export-grade wooden crate assembly',
+                    'Product labels and handling instructions attached',
+                    'Complete documentation package prepared',
+                    'Freight forwarding instructions issued'
+                ]
+            });
+
+            // Step 6: Freight & Logistics
+            const freightDuration = order.production.includes('Local') || order.production.includes('Express') ? '2-4 days' : '7-14 days';
+            const freightMode = order.production.includes('Express') ? 'Express freight' : 
+                               order.production.includes('Local') ? 'Regional ground transport' : 'Standard freight';
+
+            workflow.push({
+                icon: '🚚',
+                title: 'Freight & Logistics',
+                description: 'Transport from factory to customer site',
+                duration: freightDuration,
+                details: [
+                    { label: 'Transport Mode', value: freightMode },
+                    { label: 'Route', value: order.production.includes('Local') ? 'Direct regional delivery' : 'International shipping' },
+                    { label: 'Tracking', value: 'Real-time GPS tracking' },
+                    { label: 'Insurance', value: 'Full value coverage' }
+                ],
+                substeps: [
+                    'Freight carrier selected based on route and urgency',
+                    order.production.includes('Express') ? 'Express freight service with dedicated truck' : 'Consolidated freight shipment',
+                    order.production.includes('Local') ? 'Direct delivery from regional facility' : 'International customs clearance if required',
+                    'Real-time shipment tracking activated',
+                    'Customer notified with tracking information',
+                    'Delivery appointment scheduled',
+                    'On-site delivery and equipment offloading'
+                ],
+                alerts: order.production.includes('Express') ? [{
+                    icon: '🚀',
+                    text: 'Express delivery: Priority freight with expedited customs clearance'
+                }] : order.production.includes('Local') ? [{
+                    icon: '🌍',
+                    text: 'Local production: Reduced transport distance lowers CO₂ emissions'
+                }] : []
+            });
+
+            // Step 7: Installation Support
+            workflow.push({
+                icon: '🔧',
+                title: 'Installation & Commissioning Support',
+                description: 'Technical support for installation and startup',
+                duration: 'On-demand',
+                details: [
+                    { label: 'Documentation', value: 'Installation manual provided' },
+                    { label: 'Technical Support', value: '24/7 hotline available' },
+                    { label: 'Remote Support', value: 'Video guidance available' },
+                    { label: 'On-site Service', value: 'Optional commissioning service' }
+                ],
+                substeps: [
+                    'Detailed installation manual and drawings provided',
+                    'Foundation and piping requirements specified',
+                    'Electrical connection guidance provided',
+                    'Startup checklist and procedures included',
+                    'Technical support hotline available during installation',
+                    'Remote commissioning support via video call',
+                    'Optional on-site commissioning service available',
+                    '5-year warranty activated upon commissioning'
+                ]
+            });
+
+            return workflow;
+        }
+
+        function displayProductionWorkflow(workflow) {
+            const container = document.getElementById('workflowContent');
+            
+            let totalDuration = 0;
+            workflow.forEach(step => {
+                if (step.duration && !step.duration.includes('demand')) {
+                    const days = parseInt(step.duration.match(/\d+/)[0]);
+                    totalDuration += days;
+                }
+            });
+
+            container.innerHTML = `
+                <div style="background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%); color: white; padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: center;">
+                    <div style="font-size: 2.5em; font-weight: 700; margin-bottom: 5px;">${currentOrderForWorkflow.leadTime} weeks</div>
+                    <div style="font-size: 1.1em; opacity: 0.95;">Total Production & Delivery Timeline</div>
+                </div>
+
+                <div class="workflow-timeline">
+                    ${workflow.map((step, index) => `
+                        <div class="workflow-step">
+                            <div class="workflow-icon">
+                                ${step.icon}
+                            </div>
+                            <div class="workflow-content">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                    <div class="workflow-title">${index + 1}. ${step.title}</div>
+                                    <div style="background: #11497B; color: white; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.9em; white-space: nowrap;">
+                                        ${step.duration}
+                                    </div>
+                                </div>
+                                <div class="workflow-description">${step.description}</div>
+                                
+                                ${step.details ? `
+                                    <div class="workflow-details">
+                                        ${step.details.map(detail => `
+                                            <div class="workflow-detail-item">
+                                                <div class="workflow-detail-label">${detail.label}</div>
+                                                <div class="workflow-detail-value">${detail.value}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                
+                                ${step.substeps ? `
+                                    <div class="workflow-substeps">
+                                        ${step.substeps.map(substep => `
+                                            <div class="workflow-substep">${substep}</div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                
+                                ${step.alerts && step.alerts.length > 0 ? step.alerts.map(alert => `
+                                    <div class="workflow-alert">
+                                        <div class="workflow-alert-icon">${alert.icon}</div>
+                                        <div class="workflow-alert-text">${alert.text}</div>
+                                    </div>
+                                `).join('') : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div style="background: #f8f9fa; border-left: 4px solid #4caf50; padding: 20px; border-radius: 8px; margin-top: 30px;">
+                    <div style="font-weight: 700; font-size: 1.2em; color: #2e7d32; margin-bottom: 10px;">
+                        ✓ Production Plan Ready
+                    </div>
+                    <div style="color: #666; line-height: 1.6;">
+                        This detailed workflow has been generated based on your specific order configuration. 
+                        The factory production team will follow these steps to manufacture and deliver your ${currentOrderForWorkflow.product.model}.
+                        You will receive updates at key milestones throughout the production process.
+                    </div>
+                </div>
+            `;
+        }
+
+        // Delete order
+        function deleteOrder(orderNumber) {
+            if (confirm(`Are you sure you want to delete order ${orderNumber}?`)) {
+                orders = orders.filter(o => o.orderNumber !== orderNumber);
+                saveOrders();
+                updateOrderDatabase();
+            }
+        }
+
+        // Export orders to CSV
+        function exportOrders() {
+            if (orders.length === 0) {
+                alert('No orders to export');
+                return;
+            }
+
+            const headers = ['Order Number', 'Date', 'Product Model', 'Series', 'Application', 'Flow Rate', 'Lift Height', 'Price', 'Lead Time', 'CO2', 'TCO'];
+            const csvData = orders.map(order => [
+                order.orderNumber,
+                order.date,
+                order.product.model,
+                order.product.series,
+                order.application,
+                order.flowRate,
+                order.liftHeight,
+                order.price,
+                order.leadTime,
+                order.co2,
+                order.tco
+            ]);
+
+            const csvContent = [
+                headers.join(','),
+                ...csvData.map(row => row.join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `grundfos-orders-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function goToStep(step) {
+            // Prevent navigation if on confirmation page (step 4) - only allow reset or view orders
+            if (currentStep === 4 && step < 4) {
+                return;
+            }
+
+            // Hide current step
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            
+            // Remove active class from all progress steps, but preserve completed class
+            document.querySelectorAll('.progress-step').forEach(s => {
+                s.classList.remove('active');
+            });
+
+            // Remove completed class from steps that are at or after current step
+            for (let i = step; i <= 4; i++) {
+                document.getElementById(`progress-${i}`).classList.remove('completed');
+            }
+
+            // Mark completed steps (all steps before current)
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`progress-${i}`).classList.add('completed');
+            }
+
+            // Show new step
+            document.getElementById(`step${step}`).classList.add('active');
+            document.getElementById(`progress-${step}`).classList.add('active');
+            currentStep = step;
+
+            if (step === 3) {
+                updateSummary();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateSliders() {
+            const price = parseInt(document.getElementById('priceSlider').value);
+            const efficiency = parseInt(document.getElementById('efficiencySlider').value);
+            const co2 = parseInt(document.getElementById('co2Slider').value);
+            const leadTime = parseInt(document.getElementById('leadTimeSlider').value);
+
+            document.getElementById('priceValue').textContent = price;
+            document.getElementById('efficiencyValue').textContent = efficiency;
+            document.getElementById('co2Value').textContent = co2;
+            document.getElementById('leadTimeValue').textContent = leadTime;
+
+            updateImpacts(price, efficiency, co2, leadTime);
+        }
+
+        function updateImpacts(price, efficiency, co2, leadTime) {
+            const impacts = [];
+
+            // Determine configuration based on sliders
+            configuration = {
+                material: 'standard',
+                production: 'standard',
+                components: 'new',
+                motor: 'standard'
+            };
+
+            // CO2 Product Impact analysis
+            if (co2 > 70) {
+                configuration.material = 'green-steel';
+                configuration.production = 'local';
+                configuration.components = 'refurbished';
+                impacts.push({
+                    type: 'positive',
+                    icon: '🌱',
+                    title: 'Low Product CO₂ Configuration',
+                    description: 'Using green steel (50% less CO₂), local production (reduced transport), and refurbished components (circular economy). This reduces manufacturing emissions by 65%.'
+                });
+                impacts.push({
+                    type: 'negative',
+                    icon: '💰',
+                    title: 'Price Impact',
+                    description: 'Green materials and circular components increase cost by approximately €1,800 (+18%). Lead time increases by 2 weeks due to sourcing.'
+                });
+            } else if (co2 > 40) {
+                configuration.material = 'green-steel';
+                impacts.push({
+                    type: 'positive',
+                    icon: '♻️',
+                    title: 'Moderate CO₂ Reduction',
+                    description: 'Using green steel reduces manufacturing emissions by 35%. Standard components maintain good availability.'
+                });
+                impacts.push({
+                    type: 'negative',
+                    icon: '💵',
+                    title: 'Slight Price Increase',
+                    description: 'Green steel adds approximately €900 (+9%) to the base cost.'
+                });
+            }
+
+            // Efficiency analysis
+            if (efficiency > 70) {
+                configuration.motor = 'premium-efficiency';
+                impacts.push({
+                    type: 'positive',
+                    icon: '⚡',
+                    title: 'Premium Efficiency Motor',
+                    description: 'IE5 ultra-premium efficiency motor reduces energy consumption by 25%, saving approximately €3,500 in energy costs over 10 years and reducing lifetime CO₂ by 8 tons.'
+                });
+                impacts.push({
+                    type: 'negative',
+                    icon: '💰',
+                    title: 'Higher Initial Investment',
+                    description: 'Premium motor increases upfront cost by €1,200 (+12%), but pays back in 3.4 years through energy savings.'
+                });
+            } else if (efficiency > 40) {
+                configuration.motor = 'high-efficiency';
+                impacts.push({
+                    type: 'positive',
+                    icon: '💡',
+                    title: 'High Efficiency Motor',
+                    description: 'IE4 high efficiency motor reduces energy consumption by 15%, saving approximately €2,000 over 10 years.'
+                });
+            }
+
+            // Price sensitivity analysis
+            if (price > 70) {
+                impacts.push({
+                    type: 'positive',
+                    icon: '💵',
+                    title: 'Cost-Optimized Configuration',
+                    description: 'Using standard materials, offshore production, and new standard components to minimize upfront cost. This configuration saves approximately €2,200 compared to premium options.'
+                });
+                impacts.push({
+                    type: 'negative',
+                    icon: '🌍',
+                    title: 'Higher Environmental Impact',
+                    description: 'Standard materials and offshore production increase product CO₂ by 850 kg. Standard motor increases lifetime energy costs by €2,000.'
+                });
+            }
+
+            // Lead time analysis
+            if (leadTime > 70) {
+                configuration.production = 'express-local';
+                impacts.push({
+                    type: 'positive',
+                    icon: '🚀',
+                    title: 'Express Production',
+                    description: 'Local manufacturing with priority scheduling reduces lead time to 4 weeks. Components sourced from regional suppliers for faster delivery.'
+                });
+                impacts.push({
+                    type: 'negative',
+                    icon: '💰',
+                    title: 'Premium Lead Time Cost',
+                    description: 'Express production and local sourcing adds approximately €1,500 (+15%) for priority handling and premium logistics.'
+                });
+            }
+
+            // Balanced approach
+            if (price > 30 && price < 70 && efficiency > 30 && efficiency < 70 && co2 > 30 && co2 < 70 && leadTime > 30 && leadTime < 70) {
+                impacts.push({
+                    type: 'positive',
+                    icon: '⚖️',
+                    title: 'Balanced Configuration',
+                    description: 'This configuration provides a good balance between cost, efficiency, environmental impact, and delivery time. Using high-efficiency motor (IE4), selective green materials, and optimized logistics.'
+                });
+            }
+
+            displayImpacts(impacts);
+        }
+
+        function displayImpacts(impacts) {
+            const container = document.getElementById('impactsList');
+            
+            if (impacts.length === 0) {
+                container.innerHTML = '<div class="impact-card"><p style="color: #666;">Adjust the sliders above to see how your choices affect the configuration.</p></div>';
+                return;
+            }
+
+            container.innerHTML = impacts.map(impact => `
+                <div class="impact-card ${impact.type}">
+                    <div class="impact-header">
+                        <span class="impact-icon">${impact.icon}</span>
+                        <span class="impact-title">${impact.title}</span>
+                    </div>
+                    <div class="impact-description">${impact.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function calculateMetrics() {
+            const price = parseInt(document.getElementById('priceSlider').value);
+            const efficiency = parseInt(document.getElementById('efficiencySlider').value);
+            const co2 = parseInt(document.getElementById('co2Slider').value);
+            const leadTime = parseInt(document.getElementById('leadTimeSlider').value);
+
+            let basePrice = 10000;
+            let baseCO2 = 1200;
+            let baseLeadTime = 8;
+            let baseEnergyCost = 15000;
+
+            // Price calculations
+            if (co2 > 70) basePrice += 1800;
+            else if (co2 > 40) basePrice += 900;
+            
+            if (efficiency > 70) basePrice += 1200;
+            
+            if (price > 70) basePrice -= 2200;
+            
+            if (leadTime > 70) basePrice += 1500;
+
+            // CO2 calculations
+            if (co2 > 70) baseCO2 -= 780; // 65% reduction
+            else if (co2 > 40) baseCO2 -= 420; // 35% reduction
+
+            // Lead time calculations
+            if (leadTime > 70) baseLeadTime = 4;
+            else if (leadTime < 30) baseLeadTime = 12;
+            if (co2 > 70) baseLeadTime += 2;
+
+            // Energy cost calculations
+            if (efficiency > 70) baseEnergyCost -= 3500;
+            else if (efficiency > 40) baseEnergyCost -= 2000;
+
+            return {
+                price: basePrice,
+                co2: baseCO2,
+                leadTime: baseLeadTime,
+                energyCost: baseEnergyCost
+            };
+        }
+
+        function getBaselineMetrics() {
+            // Standard configuration baseline (all sliders at 50)
+            return {
+                price: 10000,
+                co2: 1200,
+                leadTime: 8,
+                energyCost: 15000,
+                motor: 'IE3 Standard Efficiency',
+                material: 'Standard Steel',
+                production: 'Standard Manufacturing',
+                components: 'New Components'
+            };
+        }
+
+        function generateTradeoffSummary() {
+            const current = calculateMetrics();
+            const baseline = getBaselineMetrics();
+            const product = selectGrundfosProduct();
+            
+            const price = parseInt(document.getElementById('priceSlider').value);
+            const efficiency = parseInt(document.getElementById('efficiencySlider').value);
+            const co2Slider = parseInt(document.getElementById('co2Slider').value);
+            const leadTime = parseInt(document.getElementById('leadTimeSlider').value);
+
+            const impacts = [];
+
+            // Price Impact
+            const priceDiff = current.price - baseline.price;
+            const pricePercent = ((priceDiff / baseline.price) * 100).toFixed(1);
+            let priceStatus = 'neutral';
+            let priceIcon = '➡️';
+            let priceMessage = 'Standard pricing maintained';
+            
+            if (priceDiff > 0) {
+                priceStatus = 'negative';
+                priceIcon = '📈';
+                priceMessage = `+€${Math.abs(priceDiff).toLocaleString()} (+${pricePercent}%) higher than standard`;
+            } else if (priceDiff < 0) {
+                priceStatus = 'positive';
+                priceIcon = '📉';
+                priceMessage = `-€${Math.abs(priceDiff).toLocaleString()} (${pricePercent}%) lower than standard`;
+            }
+            
+            impacts.push({
+                category: 'Price',
+                icon: priceIcon,
+                status: priceStatus,
+                baseline: `€${baseline.price.toLocaleString()}`,
+                current: `€${current.price.toLocaleString()}`,
+                change: priceDiff !== 0 ? (priceDiff > 0 ? `+€${Math.abs(priceDiff).toLocaleString()}` : `-€${Math.abs(priceDiff).toLocaleString()}`) : 'No change',
+                message: priceMessage,
+                reason: priceDiff !== 0 ? getReasonForChange('price', price, efficiency, co2Slider, leadTime) : ''
+            });
+
+            // CO2 Impact
+            const co2Diff = current.co2 - baseline.co2;
+            const co2Percent = ((Math.abs(co2Diff) / baseline.co2) * 100).toFixed(1);
+            let co2Status = 'neutral';
+            let co2Icon = '➡️';
+            let co2Message = 'Standard product CO₂ footprint';
+            
+            if (co2Diff < 0) {
+                co2Status = 'positive';
+                co2Icon = '🌱';
+                co2Message = `-${Math.abs(co2Diff).toLocaleString()} kg CO₂e (-${co2Percent}%) reduction in manufacturing emissions`;
+            } else if (co2Diff > 0) {
+                co2Status = 'negative';
+                co2Icon = '⚠️';
+                co2Message = `+${co2Diff.toLocaleString()} kg CO₂e (+${co2Percent}%) higher emissions`;
+            }
+            
+            impacts.push({
+                category: 'Product CO₂',
+                icon: co2Icon,
+                status: co2Status,
+                baseline: `${baseline.co2.toLocaleString()} kg`,
+                current: `${current.co2.toLocaleString()} kg`,
+                change: co2Diff !== 0 ? (co2Diff > 0 ? `+${co2Diff.toLocaleString()} kg` : `-${Math.abs(co2Diff).toLocaleString()} kg`) : 'No change',
+                message: co2Message,
+                reason: co2Diff !== 0 ? getReasonForChange('co2', price, efficiency, co2Slider, leadTime) : ''
+            });
+
+            // Lead Time Impact
+            const leadTimeDiff = current.leadTime - baseline.leadTime;
+            let leadTimeStatus = 'neutral';
+            let leadTimeIcon = '➡️';
+            let leadTimeMessage = 'Standard delivery timeframe';
+            
+            if (leadTimeDiff < 0) {
+                leadTimeStatus = 'positive';
+                leadTimeIcon = '🚀';
+                leadTimeMessage = `${Math.abs(leadTimeDiff)} weeks faster than standard delivery`;
+            } else if (leadTimeDiff > 0) {
+                leadTimeStatus = 'negative';
+                leadTimeIcon = '⏱️';
+                leadTimeMessage = `${leadTimeDiff} weeks longer than standard delivery`;
+            }
+            
+            impacts.push({
+                category: 'Lead Time',
+                icon: leadTimeIcon,
+                status: leadTimeStatus,
+                baseline: `${baseline.leadTime} weeks`,
+                current: `${current.leadTime} weeks`,
+                change: leadTimeDiff !== 0 ? (leadTimeDiff > 0 ? `+${leadTimeDiff} weeks` : `-${Math.abs(leadTimeDiff)} weeks`) : 'No change',
+                message: leadTimeMessage,
+                reason: leadTimeDiff !== 0 ? getReasonForChange('leadTime', price, efficiency, co2Slider, leadTime) : ''
+            });
+
+            // Energy Cost Impact (10-year)
+            const energyDiff = current.energyCost - baseline.energyCost;
+            const energyPercent = ((Math.abs(energyDiff) / baseline.energyCost) * 100).toFixed(1);
+            let energyStatus = 'neutral';
+            let energyIcon = '➡️';
+            let energyMessage = 'Standard energy consumption';
+            
+            if (energyDiff < 0) {
+                energyStatus = 'positive';
+                energyIcon = '⚡';
+                energyMessage = `-€${Math.abs(energyDiff).toLocaleString()} (-${energyPercent}%) saved over 10 years through efficiency`;
+            } else if (energyDiff > 0) {
+                energyStatus = 'negative';
+                energyIcon = '💡';
+                energyMessage = `+€${energyDiff.toLocaleString()} (+${energyPercent}%) higher energy costs over 10 years`;
+            }
+            
+            impacts.push({
+                category: '10-Year Energy Cost',
+                icon: energyIcon,
+                status: energyStatus,
+                baseline: `€${baseline.energyCost.toLocaleString()}`,
+                current: `€${current.energyCost.toLocaleString()}`,
+                change: energyDiff !== 0 ? (energyDiff > 0 ? `+€${energyDiff.toLocaleString()}` : `-€${Math.abs(energyDiff).toLocaleString()}`) : 'No change',
+                message: energyMessage,
+                reason: energyDiff !== 0 ? getReasonForChange('energy', price, efficiency, co2Slider, leadTime) : ''
+            });
+
+            // Motor Upgrade
+            const currentMotor = configuration.motor === 'premium-efficiency' ? 'IE5 Ultra-Premium' : 
+                                 configuration.motor === 'high-efficiency' ? 'IE4 High Efficiency' : 'IE3 Standard';
+            if (currentMotor !== 'IE3 Standard') {
+                impacts.push({
+                    category: 'Motor Upgrade',
+                    icon: '⚡',
+                    status: 'positive',
+                    baseline: baseline.motor,
+                    current: currentMotor,
+                    change: currentMotor,
+                    message: `Upgraded to ${currentMotor} motor for better efficiency`,
+                    reason: 'Higher efficiency priority selected'
+                });
+            }
+
+            // Material Change
+            if (configuration.material === 'green-steel') {
+                impacts.push({
+                    category: 'Material',
+                    icon: '♻️',
+                    status: 'positive',
+                    baseline: baseline.material,
+                    current: 'Green Steel (50% recycled)',
+                    change: 'Green Steel',
+                    message: 'Using low-carbon steel with 50% recycled content',
+                    reason: 'Lower CO₂ priority selected'
+                });
+            }
+
+            // Production Change
+            if (configuration.production === 'express-local') {
+                impacts.push({
+                    category: 'Production',
+                    icon: '🏭',
+                    status: 'positive',
+                    baseline: baseline.production,
+                    current: 'Local Manufacturing - Express',
+                    change: 'Express Local',
+                    message: 'Priority production at local facility for faster delivery',
+                    reason: 'Higher lead time priority selected'
+                });
+            } else if (configuration.production === 'local') {
+                impacts.push({
+                    category: 'Production',
+                    icon: '🌍',
+                    status: 'positive',
+                    baseline: baseline.production,
+                    current: 'Local/Regional Manufacturing',
+                    change: 'Local Production',
+                    message: 'Regional production reduces transport emissions',
+                    reason: 'Lower CO₂ priority selected'
+                });
+            }
+
+            // Components Change
+            if (configuration.components === 'refurbished') {
+                impacts.push({
+                    category: 'Components',
+                    icon: '🔄',
+                    status: 'positive',
+                    baseline: baseline.components,
+                    current: 'Certified Refurbished',
+                    change: 'Circular Economy',
+                    message: 'Using certified refurbished components for sustainability',
+                    reason: 'Lower CO₂ priority selected'
+                });
+            }
+
+            displayTradeoffSummary(impacts);
+        }
+
+        function getReasonForChange(type, price, efficiency, co2, leadTime) {
+            const reasons = [];
+            
+            if (type === 'price') {
+                if (price > 70) reasons.push('Cost optimization priority');
+                if (efficiency > 70) reasons.push('Premium efficiency motor adds cost');
+                if (co2 > 70) reasons.push('Green materials and circular components add cost');
+                if (leadTime > 70) reasons.push('Express production premium');
+            } else if (type === 'co2') {
+                if (co2 > 70) reasons.push('Green steel, local production, and refurbished components');
+                else if (co2 > 40) reasons.push('Green steel material selection');
+                if (price > 70) reasons.push('Standard materials chosen for cost savings');
+            } else if (type === 'leadTime') {
+                if (leadTime > 70) reasons.push('Express local manufacturing priority');
+                if (co2 > 70) reasons.push('Sourcing green materials takes additional time');
+                if (price < 30) reasons.push('Standard delivery schedule');
+            } else if (type === 'energy') {
+                if (efficiency > 70) reasons.push('IE5 ultra-premium efficiency motor');
+                else if (efficiency > 40) reasons.push('IE4 high-efficiency motor');
+                if (price > 70) reasons.push('Standard motor for cost optimization');
+            }
+            
+            return reasons.join(', ');
+        }
+
+        function displayTradeoffSummary(impacts) {
+            const container = document.getElementById('tradeoffSummary');
+            
+            container.innerHTML = impacts.map(impact => `
+                <div style="background: white; border-left: 4px solid ${impact.status === 'positive' ? '#4caf50' : impact.status === 'negative' ? '#ff9800' : '#9e9e9e'}; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div style="display: flex; align-items: center;">
+                            <span style="font-size: 1.8em; margin-right: 12px;">${impact.icon}</span>
+                            <div>
+                                <div style="font-weight: 700; font-size: 1.2em; color: #333; margin-bottom: 4px;">${impact.category}</div>
+                                <div style="color: #666; font-size: 0.95em;">${impact.message}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; padding: 15px; background: #F8FAFB; border-radius: 6px;">
+                        <div>
+                            <div style="font-size: 0.85em; color: #31383F; margin-bottom: 4px;">Standard</div>
+                            <div style="font-weight: 600; color: #0C1217;">${impact.baseline}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85em; color: #31383F; margin-bottom: 4px;">Your Choice</div>
+                            <div style="font-weight: 700; color: #11497B; font-size: 1.1em;">${impact.current}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85em; color: #31383F; margin-bottom: 4px;">Change</div>
+                            <div style="font-weight: 600; color: ${impact.status === 'positive' ? '#2d7a3e' : impact.status === 'negative' ? '#e89a3c' : '#31383F'};">${impact.change}</div>
+                        </div>
+                    </div>
+                    ${impact.reason ? `
+                        <div style="margin-top: 12px; padding: 10px; background: #E8F0F7; border-radius: 6px; font-size: 0.9em; color: #31383F;">
+                            <strong>Why:</strong> ${impact.reason}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function generateCustomerSustainabilityImpact(metrics) {
+            const baseline = getBaselineMetrics();
+            const hours = parseInt(document.getElementById('operatingHours').value);
+            const volume = parseInt(document.getElementById('waterVolume').value);
+            
+            // Calculate annual energy consumption
+            const annualOperatingHours = hours * 365;
+            const baselineEnergyCost = baseline.energyCost / 10; // Per year
+            const currentEnergyCost = metrics.energyCost / 10; // Per year
+            
+            // Energy savings
+            const energySavings = baselineEnergyCost - currentEnergyCost;
+            const energySavingsPercent = ((energySavings / baselineEnergyCost) * 100).toFixed(0);
+            
+            // CO2 calculations (0.5 kg CO2 per kWh electricity average)
+            const co2PerKwh = 0.5;
+            const baselineKwh = (baselineEnergyCost / 0.12) / 10; // Assume €0.12/kWh, over 10 years
+            const currentKwh = (currentEnergyCost / 0.12) / 10;
+            const lifetimeCO2Saved = (baselineKwh - currentKwh) * co2PerKwh;
+            
+            // Manufacturing CO2
+            const manufacturingCO2Saved = baseline.co2 - metrics.co2;
+            
+            // Total CO2 impact
+            const totalCO2Impact = lifetimeCO2Saved + manufacturingCO2Saved;
+            
+            // Tree equivalency (1 tree absorbs ~21 kg CO2 per year)
+            const treeYears = Math.abs(totalCO2Impact / 21);
+            
+            // Car equivalency (average car emits 4.6 tons CO2 per year)
+            const carYears = Math.abs(totalCO2Impact / 4600);
+            
+            const impacts = [];
+            
+            // Total CO2 Impact Card
+            impacts.push({
+                icon: totalCO2Impact > 0 ? '🌳' : '⚠️',
+                title: '10-Year CO₂ Impact',
+                value: `${Math.abs(totalCO2Impact).toLocaleString()} kg CO₂e`,
+                change: totalCO2Impact > 0 ? 'saved' : 'additional',
+                status: totalCO2Impact > 0 ? 'positive' : 'negative',
+                description: totalCO2Impact > 0 
+                    ? `Your choice saves ${Math.abs(totalCO2Impact).toLocaleString()} kg of CO₂ over 10 years compared to standard configuration`
+                    : `Your choice adds ${Math.abs(totalCO2Impact).toLocaleString()} kg of CO₂ over 10 years compared to standard configuration`,
+                breakdown: [
+                    { label: 'Manufacturing CO₂', value: `${manufacturingCO2Saved > 0 ? '-' : '+'}${Math.abs(manufacturingCO2Saved).toLocaleString()} kg`, status: manufacturingCO2Saved > 0 ? 'good' : 'bad' },
+                    { label: 'Operational CO₂ (10 years)', value: `${lifetimeCO2Saved > 0 ? '-' : '+'}${Math.abs(lifetimeCO2Saved).toLocaleString()} kg`, status: lifetimeCO2Saved > 0 ? 'good' : 'bad' }
+                ]
+            });
+            
+            // Energy Savings Card
+            if (energySavings !== 0) {
+                impacts.push({
+                    icon: energySavings > 0 ? '⚡' : '💡',
+                    title: 'Energy Savings',
+                    value: `€${Math.abs(energySavings * 10).toLocaleString()}`,
+                    change: energySavings > 0 ? 'saved over 10 years' : 'additional cost',
+                    status: energySavings > 0 ? 'positive' : 'negative',
+                    description: energySavings > 0
+                        ? `${energySavingsPercent}% more efficient than standard, saving ${Math.abs(energySavings * 10).toLocaleString()} euros in electricity costs`
+                        : `${Math.abs(energySavingsPercent)}% less efficient than standard, costing an additional ${Math.abs(energySavings * 10).toLocaleString()} euros`,
+                    breakdown: [
+                        { label: 'Annual savings', value: `€${Math.abs(energySavings).toLocaleString()}/year`, status: energySavings > 0 ? 'good' : 'bad' },
+                        { label: 'kWh saved', value: `${Math.abs((baselineKwh - currentKwh) * 10).toLocaleString()} kWh`, status: energySavings > 0 ? 'good' : 'bad' }
+                    ]
+                });
+            }
+            
+            // Material Impact Card
+            if (configuration.material === 'green-steel' || configuration.components === 'refurbished') {
+                const circularBenefits = [];
+                if (configuration.material === 'green-steel') {
+                    circularBenefits.push('Green steel: 50% recycled content, low-carbon production');
+                }
+                if (configuration.components === 'refurbished') {
+                    circularBenefits.push('Refurbished components: Circular economy, extended product life');
+                }
+                
+                impacts.push({
+                    icon: '♻️',
+                    title: 'Circular Economy',
+                    value: 'Active participation',
+                    change: '',
+                    status: 'positive',
+                    description: 'Your choice supports circular economy principles and reduces virgin material extraction',
+                    breakdown: circularBenefits.map(benefit => ({ label: '✓', value: benefit, status: 'good' }))
+                });
+            }
+            
+            // Real-World Equivalency Card
+            if (totalCO2Impact !== 0) {
+                impacts.push({
+                    icon: '🌍',
+                    title: 'Real-World Impact',
+                    value: totalCO2Impact > 0 ? 'Positive environmental benefit' : 'Higher environmental cost',
+                    change: '',
+                    status: totalCO2Impact > 0 ? 'positive' : 'negative',
+                    description: totalCO2Impact > 0
+                        ? 'Your CO₂ savings equivalent to:'
+                        : 'Your additional CO₂ emissions equivalent to:',
+                    breakdown: [
+                        { label: '🌳 Trees', value: `${treeYears.toFixed(1)} tree-years of carbon absorption`, status: totalCO2Impact > 0 ? 'good' : 'bad' },
+                        { label: '🚗 Transport', value: `${carYears.toFixed(2)} years of average car driving`, status: totalCO2Impact > 0 ? 'good' : 'bad' }
+                    ]
+                });
+            }
+            
+            // Water Efficiency Card
+            const annualWaterPumped = (volume * annualOperatingHours) / 1000; // Convert to m³
+            impacts.push({
+                icon: '💧',
+                title: 'Water Movement',
+                value: `${annualWaterPumped.toLocaleString()} m³/year`,
+                change: '',
+                status: 'neutral',
+                description: `Your pump will move ${annualWaterPumped.toLocaleString()} cubic meters of water annually at peak efficiency`,
+                breakdown: [
+                    { label: 'Daily volume', value: `${(annualWaterPumped / 365).toFixed(0)} m³/day`, status: 'neutral' },
+                    { label: 'Energy per m³', value: currentKwh > 0 ? `${((currentKwh * 10) / (annualWaterPumped * 10)).toFixed(3)} kWh/m³` : 'Calculated at startup', status: 'neutral' }
+                ]
+            });
+            
+            displayCustomerSustainability(impacts);
+        }
+
+        function displayCustomerSustainability(impacts) {
+            const container = document.getElementById('customerSustainability');
+            
+            container.innerHTML = impacts.map(impact => `
+                <div style="background: rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 25px; border: 2px solid rgba(255, 255, 255, 0.2);">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <span style="font-size: 2.5em; margin-right: 15px;">${impact.icon}</span>
+                        <div style="flex: 1;">
+                            <div style="font-size: 1.3em; font-weight: 700; margin-bottom: 5px;">${impact.title}</div>
+                            <div style="font-size: 1.5em; font-weight: 700; opacity: 0.95;">
+                                ${impact.value}
+                                ${impact.change ? `<span style="font-size: 0.7em; font-weight: 400; opacity: 0.9; margin-left: 8px;">${impact.change}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="opacity: 0.95; line-height: 1.6; margin-bottom: 15px;">${impact.description}</div>
+                    ${impact.breakdown && impact.breakdown.length > 0 ? `
+                        <div style="background: rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 15px;">
+                            ${impact.breakdown.map(item => `
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                                    <span style="opacity: 0.9;">${item.label}</span>
+                                    <span style="font-weight: 600;">${item.value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectGrundfosProduct() {
+            const volume = parseInt(document.getElementById('waterVolume').value);
+            const height = parseInt(document.getElementById('liftHeight').value);
+            const appType = document.getElementById('application').value;
+            const efficiency = parseInt(document.getElementById('efficiencySlider').value);
+
+            // Grundfos product selection logic based on application and requirements
+            let product = {
+                model: '',
+                series: '',
+                power: '',
+                flow: '',
+                head: '',
+                description: '',
+                features: []
+            };
+
+            // Calculate required power (simplified hydraulic calculation)
+            const flowM3h = volume / 1000; // Convert L/h to m³/h
+            const powerKW = (flowM3h * height * 2.72) / 3600; // Simplified power calculation
+
+            if (appType === 'industrial') {
+                if (efficiency > 70) {
+                    product.series = 'CR, CRE (High Efficiency)';
+                    product.model = `CRE ${Math.ceil(flowM3h)}-${Math.ceil(height/10)}`;
+                    product.power = `${(powerKW * 1.3).toFixed(1)} kW`;
+                    product.description = 'Vertical multistage centrifugal pump with IE5 motor for industrial water supply';
+                    product.features = [
+                        'IE5 synchronous reluctance motor (up to 97% efficiency)',
+                        'Intelligent motor control with Grundfos GO',
+                        'Stainless steel construction (AISI 316)',
+                        'Built-in frequency converter',
+                        'Predictive maintenance capabilities'
+                    ];
+                } else if (efficiency > 40) {
+                    product.series = 'CR';
+                    product.model = `CR ${Math.ceil(flowM3h)}-${Math.ceil(height/10)}`;
+                    product.power = `${(powerKW * 1.4).toFixed(1)} kW`;
+                    product.description = 'Vertical multistage centrifugal pump for industrial applications';
+                    product.features = [
+                        'IE4 high-efficiency motor',
+                        'Stainless steel construction (AISI 304/316)',
+                        'Compact vertical design',
+                        'Low noise operation',
+                        'Wide operating range'
+                    ];
+                } else {
+                    product.series = 'CR';
+                    product.model = `CR ${Math.ceil(flowM3h)}-${Math.ceil(height/10)}`;
+                    product.power = `${(powerKW * 1.5).toFixed(1)} kW`;
+                    product.description = 'Reliable vertical multistage pump for industrial water supply';
+                    product.features = [
+                        'IE3 standard efficiency motor',
+                        'Stainless steel construction',
+                        'Proven reliability',
+                        'Easy maintenance',
+                        'Cost-effective solution'
+                    ];
+                }
+            } else if (appType === 'agricultural') {
+                if (efficiency > 70) {
+                    product.series = 'SP, SPE (Solar/High Efficiency)';
+                    product.model = `SPE ${Math.ceil(flowM3h * 0.9)}-${Math.ceil(height/15)}`;
+                    product.power = `${(powerKW * 1.2).toFixed(1)} kW`;
+                    product.description = 'Submersible pump optimized for irrigation with premium efficiency';
+                    product.features = [
+                        'IE5 motor for maximum energy savings',
+                        'Solar-ready configuration available',
+                        'Stainless steel construction (AISI 304)',
+                        'Built-in protection and monitoring',
+                        'Up to 30% energy savings vs. standard'
+                    ];
+                } else {
+                    product.series = 'SP';
+                    product.model = `SP ${Math.ceil(flowM3h * 0.9)}-${Math.ceil(height/15)}`;
+                    product.power = `${(powerKW * 1.4).toFixed(1)} kW`;
+                    product.description = 'Submersible pump for agricultural irrigation';
+                    product.features = [
+                        'IE3/IE4 motor options',
+                        'Robust stainless steel design',
+                        'Sand-handling capabilities',
+                        'Wide flow range',
+                        'Reliable field operation'
+                    ];
+                }
+            } else if (appType === 'municipal') {
+                if (efficiency > 70) {
+                    product.series = 'NKE, TPE';
+                    product.model = `TPE ${Math.ceil(flowM3h * 1.5)}-${Math.ceil(height/12)}`;
+                    product.power = `${(powerKW * 1.25).toFixed(1)} kW`;
+                    product.description = 'In-line pump with IE5 motor for municipal water distribution';
+                    product.features = [
+                        'IE5 ultra-premium efficiency',
+                        'Integrated frequency drive',
+                        'Advanced system monitoring',
+                        'Remote connectivity',
+                        'Optimized hydraulic design'
+                    ];
+                } else {
+                    product.series = 'NK, TP';
+                    product.model = `TP ${Math.ceil(flowM3h * 1.5)}-${Math.ceil(height/12)}`;
+                    product.power = `${(powerKW * 1.4).toFixed(1)} kW`;
+                    product.description = 'In-line pump for municipal water distribution';
+                    product.features = [
+                        'IE3/IE4 motor',
+                        'Cast iron/stainless steel construction',
+                        'Easy installation and maintenance',
+                        'High reliability',
+                        'Standard communication protocols'
+                    ];
+                }
+            } else if (appType === 'building') {
+                if (efficiency > 70) {
+                    product.series = 'MAGNA3, TPE';
+                    product.model = `MAGNA3 ${Math.ceil(height/3)}-${Math.ceil(flowM3h * 1.2)}`;
+                    product.power = `${(powerKW * 1.2).toFixed(1)} kW`;
+                    product.description = 'Intelligent circulator with IE5 motor for HVAC systems';
+                    product.features = [
+                        'IE5 ECM motor technology',
+                        'Auto-adapt functionality',
+                        'Grundfos GO connectivity',
+                        'Energy optimization up to 80%',
+                        'Built-in differential pressure sensor'
+                    ];
+                } else {
+                    product.series = 'MAGNA1, UPS';
+                    product.model = `UPS ${Math.ceil(height/3)}-${Math.ceil(flowM3h * 1.2)}`;
+                    product.power = `${(powerKW * 1.4).toFixed(1)} kW`;
+                    product.description = 'Circulator pump for building HVAC applications';
+                    product.features = [
+                        'IE3 motor efficiency',
+                        'Multiple speed settings',
+                        'Cast iron housing',
+                        'Easy installation',
+                        'Proven reliability'
+                    ];
+                }
+            }
+
+            product.flow = `${volume} L/h (${flowM3h.toFixed(1)} m³/h)`;
+            product.head = `${height} m`;
+
+            return product;
+        }
+
+        function updateSummary() {
+            const metrics = calculateMetrics();
+            const product = selectGrundfosProduct();
+            
+            // Generate trade-off summary first
+            generateTradeoffSummary();
+            
+            // Generate customer sustainability impact
+            generateCustomerSustainabilityImpact(metrics);
+            
+            document.getElementById('finalPrice').textContent = `€${metrics.price.toLocaleString()}`;
+            document.getElementById('finalLeadTime').textContent = metrics.leadTime;
+            document.getElementById('finalProductCO2').textContent = metrics.co2.toLocaleString();
+            document.getElementById('finalEfficiencyCost').textContent = `€${metrics.energyCost.toLocaleString()}`;
+
+            // Determine product image based on series
+            let productImage = '';
+            if (product.series.includes('CR')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157609'; // CR series
+            } else if (product.series.includes('SP')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157583'; // SP series
+            } else if (product.series.includes('TP') || product.series.includes('NK')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157599'; // TP series
+            } else if (product.series.includes('MAGNA') || product.series.includes('UPS')) {
+                productImage = 'https://product-selection.grundfos.com/ContentDisplay?contentId=157545'; // MAGNA series
+            }
+
+            // Add Grundfos product information at the top
+            const productInfo = `
+                <div style="background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(17, 73, 123, 0.3);">
+                    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                        <div style="font-size: 2em; margin-right: 15px;">🔧</div>
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.8em;">Recommended Grundfos Product</h3>
+                            <p style="margin: 5px 0 0 0; opacity: 0.95;">Best match for your application requirements</p>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: ${productImage ? '200px 1fr' : '1fr'}; gap: 25px; background: rgba(255,255,255,0.15); padding: 25px; border-radius: 8px; margin-top: 20px;">
+                        ${productImage ? `
+                            <div style="display: flex; align-items: center; justify-content: center; background: white; border-radius: 8px; padding: 15px;">
+                                <img src="${productImage}" alt="${product.model}" style="max-width: 100%; max-height: 160px; object-fit: contain;" onerror="this.parentElement.style.display='none'; this.parentElement.parentElement.style.gridTemplateColumns='1fr';">
+                            </div>
+                        ` : ''}
+                        <div style="display: flex; flex-direction: column; justify-content: center;">
+                            <div style="font-size: 2em; font-weight: 700; margin-bottom: 5px;">${product.model}</div>
+                            <div style="font-size: 1.2em; opacity: 0.95; margin-bottom: 15px;">${product.series}</div>
+                            <div style="opacity: 0.95; line-height: 1.6;">${product.description}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Product Specifications</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Specification</th>
+                    </tr>
+                    <tr><td><strong>Model</strong></td><td>${product.model}</td></tr>
+                    <tr><td><strong>Series</strong></td><td>${product.series}</td></tr>
+                    <tr><td><strong>Motor Power</strong></td><td>${product.power}</td></tr>
+                    <tr><td><strong>Flow Rate</strong></td><td>${product.flow}</td></tr>
+                    <tr><td><strong>Head</strong></td><td>${product.head}</td></tr>
+                </table>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Key Features</h3>
+                <div style="background: #F8FAFB; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                    ${product.features.map(feature => `
+                        <div style="margin-bottom: 12px; display: flex; align-items: start;">
+                            <span style="color: #11497B; margin-right: 10px; font-size: 1.2em;">✓</span>
+                            <span>${feature}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // Insert product info before summary grid
+            const step3 = document.getElementById('step3');
+            const summaryGrid = step3.querySelector('.summary-grid');
+            
+            // Remove old product info if exists
+            const oldProductInfo = document.getElementById('productInfo');
+            if (oldProductInfo) oldProductInfo.remove();
+            
+            // Create new product info container
+            const productDiv = document.createElement('div');
+            productDiv.id = 'productInfo';
+            productDiv.innerHTML = productInfo;
+            summaryGrid.parentNode.insertBefore(productDiv, summaryGrid);
+
+            // Configuration table
+            const configSpecs = [];
+            
+            if (configuration.material === 'green-steel') {
+                configSpecs.push(['Material', 'Green Steel (50% recycled content, low-carbon production)']);
+            } else {
+                configSpecs.push(['Material', 'Standard Steel']);
+            }
+
+            if (configuration.motor === 'premium-efficiency') {
+                configSpecs.push(['Motor', 'IE5 Ultra-Premium Efficiency (97.2% efficiency)']);
+            } else if (configuration.motor === 'high-efficiency') {
+                configSpecs.push(['Motor', 'IE4 High Efficiency (95.8% efficiency)']);
+            } else {
+                configSpecs.push(['Motor', 'IE3 Standard Efficiency (94.1% efficiency)']);
+            }
+
+            if (configuration.production === 'express-local') {
+                configSpecs.push(['Production', 'Local Manufacturing - Priority Schedule']);
+            } else if (configuration.production === 'local') {
+                configSpecs.push(['Production', 'Local/Regional Manufacturing']);
+            } else {
+                configSpecs.push(['Production', 'Standard Manufacturing']);
+            }
+
+            if (configuration.components === 'refurbished') {
+                configSpecs.push(['Components', 'Certified Refurbished (Circular Economy)']);
+            } else {
+                configSpecs.push(['Components', 'New Components']);
+            }
+
+            configSpecs.push(['Quality Certification', 'ISO 9001, CE Certified']);
+            configSpecs.push(['Warranty', '5 Years Full Coverage']);
+
+            document.getElementById('configTable').innerHTML = configSpecs.map(([key, value]) => 
+                `<tr><td><strong>${key}</strong></td><td>${value}</td></tr>`
+            ).join('');
+
+            // Requirements table
+            const volume = document.getElementById('waterVolume').value;
+            const height = document.getElementById('liftHeight').value;
+            const hours = document.getElementById('operatingHours').value;
+            const appType = document.getElementById('application').options[document.getElementById('application').selectedIndex].text;
+
+            document.getElementById('requirementsTable').innerHTML = `
+                <tr><td><strong>Flow Rate</strong></td><td>${volume} liters/hour</td></tr>
+                <tr><td><strong>Lift Height</strong></td><td>${height} meters</td></tr>
+                <tr><td><strong>Operating Hours</strong></td><td>${hours} hours/day</td></tr>
+                <tr><td><strong>Application</strong></td><td>${appType}</td></tr>
+            `;
+        }
+
+        function placeOrder() {
+            const orderNum = 'PMP-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            document.getElementById('orderNumber').textContent = orderNum;
+            
+            const metrics = calculateMetrics();
+            const product = selectGrundfosProduct();
+            
+            // Get application type text
+            const appSelect = document.getElementById('application');
+            const appText = appSelect.options[appSelect.selectedIndex].text;
+            
+            // Determine configuration details
+            let motorType = 'IE3 Standard Efficiency';
+            if (configuration.motor === 'premium-efficiency') motorType = 'IE5 Ultra-Premium Efficiency';
+            else if (configuration.motor === 'high-efficiency') motorType = 'IE4 High Efficiency';
+            
+            let material = 'Standard Steel';
+            if (configuration.material === 'green-steel') material = 'Green Steel (50% recycled)';
+            
+            let production = 'Standard Manufacturing';
+            if (configuration.production === 'express-local') production = 'Local Manufacturing - Express';
+            else if (configuration.production === 'local') production = 'Local/Regional Manufacturing';
+            
+            let components = 'New Components';
+            if (configuration.components === 'refurbished') components = 'Certified Refurbished Components';
+            
+            // Create order object
+            const order = {
+                orderNumber: orderNum,
+                date: new Date().toLocaleDateString('en-GB'),
+                product: product,
+                application: appText,
+                applicationType: document.getElementById('application').value,
+                flowRate: document.getElementById('waterVolume').value + ' L/h',
+                liftHeight: document.getElementById('liftHeight').value,
+                operatingHours: document.getElementById('operatingHours').value,
+                price: metrics.price,
+                leadTime: metrics.leadTime,
+                co2: metrics.co2,
+                energyCost: metrics.energyCost,
+                tco: metrics.price + metrics.energyCost,
+                motorType: motorType,
+                material: material,
+                production: production,
+                components: components,
+                priorities: {
+                    price: document.getElementById('priceSlider').value,
+                    efficiency: document.getElementById('efficiencySlider').value,
+                    co2: document.getElementById('co2Slider').value,
+                    leadTime: document.getElementById('leadTimeSlider').value
+                }
+            };
+            
+            // Save order to database
+            orders.push(order);
+            saveOrders();
+            
+            document.getElementById('confirmLeadTime').textContent = metrics.leadTime;
+
+            document.getElementById('finalSummary').innerHTML = `
+                <div class="summary-card">
+                    <div class="summary-label">Total Investment</div>
+                    <div class="summary-value">€${metrics.price.toLocaleString()}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Delivery</div>
+                    <div class="summary-value">${metrics.leadTime}</div>
+                    <div class="summary-unit">weeks</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Product CO₂</div>
+                    <div class="summary-value">${metrics.co2.toLocaleString()}</div>
+                    <div class="summary-unit">kg CO₂e</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">10-Year TCO</div>
+                    <div class="summary-value">€${(metrics.price + metrics.energyCost).toLocaleString()}</div>
+                </div>
+            `;
+
+            // Mark all steps as completed before going to step 4
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`progress-${i}`).classList.add('completed');
+                document.getElementById(`progress-${i}`).classList.remove('active');
+            }
+
+            goToStep(4);
+            
+            // Mark step 4 as completed (green) since order is confirmed
+            document.getElementById('progress-4').classList.add('completed');
+        }
+
+        function resetConfigurator() {
+            // Reset all progress steps
+            document.querySelectorAll('.progress-step').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            
+            // Reset sliders
+            document.getElementById('priceSlider').value = 50;
+            document.getElementById('efficiencySlider').value = 50;
+            document.getElementById('co2Slider').value = 50;
+            document.getElementById('leadTimeSlider').value = 50;
+            
+            // Reset form
+            document.getElementById('waterVolume').value = 1000;
+            document.getElementById('liftHeight').value = 10;
+            document.getElementById('operatingHours').value = 8;
+            document.getElementById('application').selectedIndex = 0;
+            
+            // Reset configuration
+            configuration = {
+                material: 'standard',
+                production: 'standard',
+                components: 'new',
+                motor: 'standard'
+            };
+            
+            // Reset current step to allow navigation
+            currentStep = 1;
+            
+            updateSliders();
+            
+            // Show step 1 and mark it as active
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('progress-1').classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize
+        updateSliders();
+        loadOrders();
+
+        // Close modal when clicking outside
+        document.getElementById('orderModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeOrderModal();
+            }
+        });
+
+        // Close workflow modal when clicking outside
+        document.getElementById('workflowModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeWorkflowModal();
+            }
+        });
+
+        // Close Grundfos sustainability modal when clicking outside
+        document.getElementById('grundfosSustainabilityModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeGrundfosSustainabilityModal();
+            }
+        });
+
+        // Toggle expandable sections
+        function toggleSection(header) {
+            const section = header.parentElement;
+            section.classList.toggle('collapsed');
+        }
+    </script>
+</body>
+</html>

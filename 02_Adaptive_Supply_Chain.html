@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grundfos Decision Theatre 2040 - Adaptive Supply Chain</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F3F5F7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            border: 4px solid #11497B;
+            border-radius: 20px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 30px rgba(17, 73, 123, 0.15);
+            position: relative;
+            overflow: visible;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            color: #11497B;
+            margin-bottom: 15px;
+            font-weight: 700;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            color: #31383F;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header .accent {
+            color: #c9585a;
+        }
+
+        /* === DIGITAL NORTH STAR WATERMARK TEXT === */
+        .header-background-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5em;
+            font-weight: 900;
+            color: #11497B;
+            opacity: 0.08;
+            letter-spacing: 12px;
+            white-space: nowrap;
+            z-index: 1;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        /* === COMPASS WATERMARK (Fixed Position) === */
+        .compass-background {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(60deg) rotateZ(-10deg);
+            width: min(calc(100vw - 60px), 1800px);
+            height: min(calc(100vh - 60px), 1800px);
+            max-width: 2200px;
+            max-height: 2200px;
+            opacity: 0.10;
+            z-index: 2;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            animation: compassRotate 60s linear infinite;
+        }
+
+        @keyframes compassRotate {
+            0% { transform: translate(-50%, -50%) rotateX(60deg) rotateZ(-10deg); }
+            100% { transform: translate(-50%, -50%) rotateX(60deg) rotateZ(350deg); }
+        }
+
+        .compass-background svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 25px rgba(79, 179, 217, 0.4)) 
+                    drop-shadow(0 0 40px rgba(17, 73, 123, 0.3));
+        }
+
+        .compass-bg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .compass-bg text {
+            font-weight: bold;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .scenario-section {
+            background: #F8FAFB;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            position: relative;
+            border: 2px solid #E0E4E8;
+            z-index: 3;
+        }
+
+        .scenario-section h2 {
+            color: #11497B;
+            font-size: 2em;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-section h3 {
+            color: #31383F;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: #FFFFFF;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(12, 18, 23, 0.08);
+            border: 2px solid #E0E4E8;
+        }
+
+        .kpi-card h4 {
+            color: #0C1217;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            height: 250px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #F8FAFB;
+            border-radius: 8px;
+        }
+
+        .slider {
+            flex-grow: 1;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #E0E4E8 0%, #E0E4E8 100%);
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #11497B;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #092844;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #11497B;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slider:disabled::-webkit-slider-thumb {
+            cursor: not-allowed;
+        }
+
+        .slider-label {
+            font-weight: 600;
+            color: #0C1217;
+            font-size: 1.05em;
+            min-width: 130px;
+        }
+
+        .slider-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #11497B;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* === DYNAMIC IMPACT INFO SECTION === */
+        .impact-info {
+            background: #F8FAFB;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            border-left: 4px solid #11497B;
+        }
+
+        .impact-info h3 {
+            color: #11497B;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .impact-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .impact-card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #E0E4E8;
+            transition: all 0.3s ease;
+        }
+
+        .impact-card.positive {
+            border-color: #2d7a3e;
+            background: #F5FFF5;
+        }
+
+        .impact-card.negative {
+            border-color: #c9585a;
+            background: #FFF5F5;
+        }
+
+        .impact-card.neutral {
+            border-color: #11497B;
+            background: #E8F0F7;
+        }
+
+        .impact-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .impact-icon {
+            font-size: 2.5em;
+        }
+
+        .impact-title {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #0C1217;
+        }
+
+        .impact-description {
+            color: #31383F;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .execute-button {
+            width: 100%;
+            max-width: 600px;
+            margin: 40px auto;
+            display: block;
+            padding: 20px 40px;
+            font-size: 1.2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c9585a 0%, #a84244 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(201, 88, 90, 0.3);
+        }
+
+        .execute-button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #a84244 0%, #8a3335 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 88, 90, 0.4);
+        }
+
+        .execute-button:disabled {
+            background: #9E9E9E;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .decision-areas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .decision-area {
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #E0E4E8;
+            background: #F3F5F7;
+            transition: all 0.3s ease;
+        }
+
+        .decision-area.active {
+            background: #E8F0F7;
+            border-color: #11497B;
+            animation: pulse 1.5s infinite;
+        }
+
+        .decision-area.completed {
+            background: #F5FFF5;
+            border-color: #2d7a3e;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .decision-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .decision-title {
+            font-weight: 600;
+            color: #0C1217;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .decision-icon {
+            font-size: 2.5em;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #E0E4E8;
+            color: #31383F;
+        }
+
+        .status-active {
+            background: #11497B;
+            color: #FFFFFF;
+        }
+
+        .status-completed {
+            background: #2d7a3e;
+            color: #FFFFFF;
+        }
+
+        .decision-description {
+            color: #31383F;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #FFFFFF;
+            border-radius: 20px;
+            max-width: 1400px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 40px;
+            border-bottom: 2px solid #E0E4E8;
+        }
+
+        .modal-title {
+            font-size: 2.8em;
+            color: #0C1217;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .modal-subtitle {
+            font-size: 1.3em;
+            color: #31383F;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 40px;
+            color: #31383F;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .modal-body p {
+            margin-bottom: 20px;
+        }
+
+        .disruption-metrics {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFE0E0 100%);
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid #c9585a;
+            margin: 30px 0;
+        }
+
+        .disruption-metrics h4 {
+            text-align: center;
+            color: #8a3335;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .metric-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-label {
+            color: #31383F;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .metric-change {
+            font-size: 2em;
+            font-weight: 700;
+            color: #0C1217;
+        }
+
+        .modal-footer {
+            padding: 30px 40px;
+            background: #F8FAFB;
+            border-top: 2px solid #E0E4E8;
+            display: flex;
+            justify-content: center;
+        }
+
+        .modal-button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            background: linear-gradient(135deg, #11497B 0%, #092844 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(17, 73, 123, 0.3);
+        }
+
+        .modal-button:hover {
+            background: linear-gradient(135deg, #092844 0%, #11497B 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 73, 123, 0.4);
+        }
+
+        .impact-report {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .impact-report.active {
+            display: block;
+        }
+
+        .report-section {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(12, 18, 23, 0.08);
+            border: 2px solid #E0E4E8;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E0E4E8;
+        }
+
+        .report-title {
+            font-size: 2.2em;
+            color: #11497B;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .action-button {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-button.primary {
+            background: linear-gradient(135deg, #11497B 0%, #092844 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 15px rgba(17, 73, 123, 0.3);
+        }
+
+        .action-button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 73, 123, 0.4);
+        }
+
+        .action-button.secondary {
+            background: #E0E4E8;
+            color: #0C1217;
+        }
+
+        .action-button.secondary:hover {
+            background: #31383F;
+            color: #FFFFFF;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Compass Watermark -->
+    <div class="compass-background">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" class="compass-bg">
+            <!-- Gradient Definitions -->
+            <defs>
+                <radialGradient id="compassGradientBg" cx="35%" cy="35%">
+                    <stop offset="0%" style="stop-color:#6dc5e8;stop-opacity:0.6" />
+                    <stop offset="30%" style="stop-color:#4fb3d9;stop-opacity:0.7" />
+                    <stop offset="60%" style="stop-color:#11497B;stop-opacity:0.8" />
+                    <stop offset="100%" style="stop-color:#092844;stop-opacity:0.9" />
+                </radialGradient>
+                
+                <radialGradient id="needleGradient" cx="50%" cy="30%">
+                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                    <stop offset="50%" style="stop-color:#4fb3d9;stop-opacity:0.9" />
+                    <stop offset="100%" style="stop-color:#11497B;stop-opacity:0.8" />
+                </radialGradient>
+                
+                <filter id="glowBg">
+                    <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+                
+                <filter id="strongGlow">
+                    <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- Outer glow ring -->
+            <circle cx="150" cy="150" r="145" stroke="#4fb3d9" stroke-width="2" fill="none" opacity="0.3" />
+
+            <!-- Outer Circle -->
+            <circle cx="150" cy="150" r="140" stroke="#4fb3d9" stroke-width="6" fill="none" opacity="0.9" filter="url(#glowBg)" />
+            
+            <!-- Decorative middle rings -->
+            <circle cx="150" cy="150" r="130" stroke="#3D7EAA" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="5,5" />
+            
+            <!-- Middle Circle -->
+            <circle cx="150" cy="150" r="120" stroke="#3D7EAA" stroke-width="4" fill="none" opacity="0.7" />
+
+            <!-- Inner Circle with gradient fill -->
+            <circle cx="150" cy="150" r="100" stroke="#11497B" stroke-width="5" fill="url(#compassGradientBg)" filter="url(#glowBg)" />
+            
+            <!-- Decorative inner ring -->
+            <circle cx="150" cy="150" r="90" stroke="#4fb3d9" stroke-width="1" fill="none" opacity="0.4" stroke-dasharray="3,3" />
+
+            <!-- Degree tick marks (enhanced) -->
+            <g opacity="0.7">
+                <!-- Major ticks -->
+                <line x1="150" y1="50" x2="150" y2="70" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="150" y1="230" x2="150" y2="250" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="230" y1="150" x2="250" y2="150" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                <line x1="50" y1="150" x2="70" y2="150" stroke="#4fb3d9" stroke-width="4" filter="url(#glowBg)" />
+                
+                <!-- Minor ticks (45 degree angles) -->
+                <line x1="194" y1="194" x2="206" y2="206" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="106" y1="194" x2="94" y2="206" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="194" y1="106" x2="206" y2="94" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+                <line x1="106" y1="106" x2="94" y2="94" stroke="#3D7EAA" stroke-width="2.5" opacity="0.6" />
+            </g>
+
+            <!-- Decorative Cross Lines (enhanced) -->
+            <line x1="150" y1="20" x2="150" y2="280" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+            <line x1="20" y1="150" x2="280" y2="150" stroke="#4fb3d9" stroke-width="2" opacity="0.6" stroke-dasharray="10,5" />
+            
+            <!-- Diagonal decorative lines -->
+            <line x1="70" y1="70" x2="230" y2="230" stroke="#3D7EAA" stroke-width="1" opacity="0.3" stroke-dasharray="5,5" />
+            <line x1="230" y1="70" x2="70" y2="230" stroke="#3D7EAA" stroke-width="1" opacity="0.3" stroke-dasharray="5,5" />
+
+            <!-- Compass Points (enhanced) -->
+            <text x="135" y="45" font-size="32" fill="#11497B" filter="url(#strongGlow)" font-weight="bold" letter-spacing="2">N</text>
+            <text x="252" y="160" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">E</text>
+            <text x="140" y="280" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">S</text>
+            <text x="23" y="160" font-size="26" fill="#11497B" filter="url(#glowBg)" font-weight="bold">W</text>
+
+            <!-- Compass Needle - North (Bright with gradient) -->
+            <polygon points="150,150 143,55 150,45 157,55" fill="url(#needleGradient)" filter="url(#strongGlow)" />
+            <polygon points="150,150 146,60 150,50 154,60" fill="#ffffff" opacity="0.8" />
+            
+            <!-- Compass Needle - South (Dark) -->
+            <polygon points="150,150 143,245 150,255 157,245" fill="#092844" filter="url(#glowBg)" />
+            <polygon points="150,150 146,240 150,250 154,240" fill="#11497B" opacity="0.9" />
+            
+            <!-- East/West indicators (enhanced) -->
+            <polygon points="150,150 245,143 255,150 245,157" fill="#4fb3d9" opacity="0.7" filter="url(#glowBg)" />
+            <polygon points="150,150 55,143 45,150 55,157" fill="#3D7EAA" opacity="0.7" filter="url(#glowBg)" />
+
+            <!-- Center Pivot (enhanced) -->
+            <circle cx="150" cy="150" r="14" fill="url(#needleGradient)" stroke="#11497B" stroke-width="3" filter="url(#strongGlow)" />
+            <circle cx="150" cy="150" r="8" fill="#4fb3d9" stroke="#ffffff" stroke-width="1" opacity="0.9" />
+            <circle cx="150" cy="150" r="4" fill="#11497B" />
+        </svg>
+    </div>
+
+    <div class="main-container">
+        <div class="header">
+            <div class="header-background-text">DIGITAL NORTH STAR</div>
+            <h1>Adaptive Supply Chain</h1>
+        </div>
+
+        <!-- KPI Dashboard -->
+        <div class="scenario-section">
+            <h2>📊 Supply Chain Performance Metrics</h2>
+            <p style="margin-bottom: 25px; color: #31383F; font-size: 1.05em;">Adjust target KPIs to shape the autonomous response strategy. Each slider represents a trade-off decision that impacts cost, service, and delivery.</p>
+            
+            <div class="kpi-grid">
+                <!-- Cost to Serve -->
+                <div class="kpi-card">
+                    <h4>💰 Cost to Serve</h4>
+                    <div class="chart-container">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                    <div class="slider-container">
+                        <span class="slider-label">Target:</span>
+                        <input type="range" id="costSlider" class="slider" min="15" max="43.8" step="0.1" value="15.0" disabled>
+                        <span class="slider-value" id="costValue">15.0%</span>
+                    </div>
+                </div>
+
+                <!-- OTIF -->
+                <div class="kpi-card">
+                    <h4>✅ On-Time In-Full (OTIF)</h4>
+                    <div class="chart-container">
+                        <canvas id="otifChart"></canvas>
+                    </div>
+                    <div class="slider-container">
+                        <span class="slider-label">Target:</span>
+                        <input type="range" id="otifSlider" class="slider" min="73" max="85.8" step="0.1" value="73.0" disabled>
+                        <span class="slider-value" id="otifValue">73.0%</span>
+                    </div>
+                </div>
+
+                <!-- Lead Time -->
+                <div class="kpi-card">
+                    <h4>🚚 Average Lead Time</h4>
+                    <div class="chart-container">
+                        <canvas id="leadTimeChart"></canvas>
+                    </div>
+                    <div class="slider-container">
+                        <span class="slider-label">Target:</span>
+                        <input type="range" id="leadTimeSlider" class="slider" min="7" max="34" step="0.5" value="34.0" disabled>
+                        <span class="slider-value" id="leadTimeValue">34.0 days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Impact Information -->
+            <div class="impact-info">
+                <h3>⚖️ Trade-off Analysis</h3>
+                <p style="color: #31383F; margin-bottom: 15px;">Your target selections create the following strategic implications:</p>
+                <div class="impact-cards-grid" id="impactCardsGrid">
+                    <!-- Cards will be dynamically generated -->
+                </div>
+            </div>
+
+            <button id="executeButton" class="execute-button" disabled onclick="executeAdaptiveResponse()">
+                ⚡ Execute Autonomous Response
+            </button>
+        </div>
+
+        <!-- Decision Execution Area -->
+        <div class="scenario-section" id="executionSection" style="display: none;">
+            <h2>🤖 Autonomous Decision Execution</h2>
+            <p style="margin-bottom: 25px; color: #31383F; font-size: 1.05em;">AI systems are executing coordinated decisions across the supply chain network...</p>
+            
+            <div class="decision-areas-grid">
+                <div class="decision-area" id="decision-1">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">📦</span>
+                            Inventory
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Multi-echelon buffer optimization and safety stock adjustments</div>
+                </div>
+
+                <div class="decision-area" id="decision-2">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">📧</span>
+                            Customer Comms
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Automated order confirmations and proactive communication</div>
+                </div>
+
+                <div class="decision-area" id="decision-3">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">🔍</span>
+                            ATP/CTP
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Available-to-promise recalculation across all orders</div>
+                </div>
+
+                <div class="decision-area" id="decision-4">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">🚚</span>
+                            Logistics
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Freight optimization and expedited shipping decisions</div>
+                </div>
+
+                <div class="decision-area" id="decision-5">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">🤝</span>
+                            Suppliers
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Alternative supplier activation and PO generation</div>
+                </div>
+
+                <div class="decision-area" id="decision-6">
+                    <div class="decision-header">
+                        <div class="decision-title">
+                            <span class="decision-icon">🏭</span>
+                            Production
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="decision-description">Multi-plant production schedule optimization</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Report -->
+        <div class="impact-report" id="impactReport">
+            <div class="report-section">
+                <div class="report-header">
+                    <div class="report-title">📋 Decision Impact Report</div>
+                </div>
+                
+                <div id="reportContent">
+                    <!-- Report content will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Modal -->
+    <div class="modal active" id="startModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <span>⚠️</span>
+                    <span>Supplier Cyber Incident + Demand Spike</span>
+                </h2>
+                <p class="modal-subtitle">Critical Supply Chain Disruption Detected</p>
+            </div>
+            <div class="modal-body">
+                <p><strong>A Tier 1 supplier experiences a significant cyber-attack, halting production and delaying scheduled deliveries to Grundfos.</strong></p>
+                <p>At the same time, sales lowers prices on some of the impacted products, triggering a sudden spike in demand.</p>
+                <p>The situation demands a coordinated autonomous response to minimize operational impact and maintain customer commitments.</p>
+
+                <div class="disruption-metrics">
+                    <h4>⚠️ IMMEDIATE IMPACT</h4>
+                    <div class="metric-comparison">
+                        <div class="metric-item">
+                            <div class="metric-label">Supply Shortfall</div>
+                            <div class="metric-change">-35%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Demand Spike</div>
+                            <div class="metric-change">+22%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Orders at Risk</div>
+                            <div class="metric-change">2,847</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Estimated Recovery</div>
+                            <div class="metric-change">4-6 weeks</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-button" onclick="startSimulation()">
+                    ⚡ Begin Adaptive Response
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debrief Modal -->
+    <div class="modal" id="debriefModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <span>📋</span>
+                    <span>Strategic Analysis</span>
+                </h2>
+            </div>
+            <div class="modal-body">
+                <h3 style="color: #11497B; margin-bottom: 20px;">Your Decision Strategy</h3>
+                <p id="tradeoffAnalysis" style="font-size: 1.1em; line-height: 1.8; padding: 20px; background: #F8FAFB; border-radius: 8px; border-left: 4px solid #11497B;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-button" onclick="closeDebriefModal()">
+                    Complete Scenario & Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const NOMINAL = {
+            costToServe: 15.0,
+            otif: 86.0,
+            leadTime: 7.0
+        };
+
+        const DISRUPTED = {
+            costToServe: 15.0,
+            otif: 73.0,
+            leadTime: 34.0
+        };
+
+        // State
+        let state = {
+            simState: 'idle', // idle, started, executing, completed
+            executionStep: 0,
+            targets: {
+                costToServe: 15.0,
+                otif: 73.0,
+                leadTime: 34.0
+            },
+            charts: {},
+            sliderLocked: false
+        };
+
+        // === UTILITY FUNCTIONS ===
+        function clamp(num, min, max) {
+            return Math.min(Math.max(num, min), max);
+        }
+
+        // Easing function for smooth curve
+        function easeOutQuad(t) {
+            return t * (2 - t);
+        }
+
+        // Interpolate with easing
+        function interpolate(start, end, t) {
+            return start + (end - start) * easeOutQuad(t);
+        }
+
+        // === DATA POINTS FOR INTERPOLATION ===
+        // Lead Time → OTIF and Cost relationships
+        const DATA_POINTS = [
+            { leadTime: 34, otif: 73.0, costToServe: 15.0 },
+            { leadTime: 24, otif: 77.3, costToServe: 19.8 },
+            { leadTime: 14, otif: 81.6, costToServe: 24.5 },
+            { leadTime: 7, otif: 85.8, costToServe: 43.8 }
+        ];
+
+        // Linear interpolation between two points
+        function linearInterpolate(x, x0, y0, x1, y1) {
+            return y0 + (x - x0) * (y1 - y0) / (x1 - x0);
+        }
+
+        // Get OTIF for a given lead time using piecewise linear interpolation
+        function getOTIFForLeadTime(leadTime) {
+            leadTime = Math.max(7, Math.min(34, leadTime));
+            
+            for (let i = 0; i < DATA_POINTS.length - 1; i++) {
+                if (leadTime >= DATA_POINTS[i + 1].leadTime && leadTime <= DATA_POINTS[i].leadTime) {
+                    return linearInterpolate(
+                        leadTime,
+                        DATA_POINTS[i + 1].leadTime, DATA_POINTS[i + 1].otif,
+                        DATA_POINTS[i].leadTime, DATA_POINTS[i].otif
+                    );
+                }
+            }
+            
+            if (leadTime <= 7) return 85.8;
+            if (leadTime >= 34) return 73.0;
+            return 73.0;
+        }
+
+        // Get Cost-to-Serve for a given lead time
+        function getCostForLeadTime(leadTime) {
+            leadTime = Math.max(7, Math.min(34, leadTime));
+            
+            for (let i = 0; i < DATA_POINTS.length - 1; i++) {
+                if (leadTime >= DATA_POINTS[i + 1].leadTime && leadTime <= DATA_POINTS[i].leadTime) {
+                    return linearInterpolate(
+                        leadTime,
+                        DATA_POINTS[i + 1].leadTime, DATA_POINTS[i + 1].costToServe,
+                        DATA_POINTS[i].leadTime, DATA_POINTS[i].costToServe
+                    );
+                }
+            }
+            
+            if (leadTime <= 7) return 43.8;
+            if (leadTime >= 34) return 15.0;
+            return 15.0;
+        }
+
+        // Get Lead Time for a given OTIF
+        function getLeadTimeForOTIF(otif) {
+            otif = Math.max(73.0, Math.min(85.8, otif));
+            
+            for (let i = 0; i < DATA_POINTS.length - 1; i++) {
+                if (otif >= DATA_POINTS[i].otif && otif <= DATA_POINTS[i + 1].otif) {
+                    return linearInterpolate(
+                        otif,
+                        DATA_POINTS[i].otif, DATA_POINTS[i].leadTime,
+                        DATA_POINTS[i + 1].otif, DATA_POINTS[i + 1].leadTime
+                    );
+                }
+            }
+            
+            if (otif >= 85.8) return 7;
+            if (otif <= 73.0) return 34;
+            return 34;
+        }
+
+        // Get Lead Time for a given Cost-to-Serve
+        function getLeadTimeForCost(cost) {
+            cost = Math.max(15.0, Math.min(43.8, cost));
+            
+            for (let i = 0; i < DATA_POINTS.length - 1; i++) {
+                if (cost >= DATA_POINTS[i].costToServe && cost <= DATA_POINTS[i + 1].costToServe) {
+                    return linearInterpolate(
+                        cost,
+                        DATA_POINTS[i].costToServe, DATA_POINTS[i].leadTime,
+                        DATA_POINTS[i + 1].costToServe, DATA_POINTS[i + 1].leadTime
+                    );
+                }
+            }
+            
+            if (cost >= 43.8) return 7;
+            if (cost <= 15.0) return 34;
+            return 34;
+        }
+
+        // === CHART INITIALIZATION ===
+        function initCharts() {
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            usePointStyle: false,
+                            boxWidth: 40,
+                            padding: 15,
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            };
+
+            // Cost to Serve Chart
+            const costCtx = document.getElementById('costChart').getContext('2d');
+            state.charts.cost = new Chart(costCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Nominal', 'Disruption Point', '+1 week', '+2 weeks', '+3 weeks', '+4 weeks'],
+                    datasets: [
+                        {
+                            label: 'Historical',
+                            data: [15.0, 15.0, null, null, null, null],
+                            borderColor: '#10B981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#10B981'
+                        },
+                        {
+                            label: 'Baseline',
+                            data: [null, 15.0, 15.0, 15.0, 15.0, 15.0],
+                            borderColor: '#10B981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [8, 4],
+                            tension: 0,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Projection',
+                            data: [null, 15.0, 30.0, 42.0, 48.0, 50.0],
+                            borderColor: '#10B981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 4,
+                            tension: 0.4,
+                            pointRadius: function(context) {
+                                return context.dataIndex === 5 ? 6 : 4;
+                            },
+                            pointBackgroundColor: '#10B981'
+                        }
+                    ]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 10,
+                            max: 55,
+                            grid: { color: '#E0E4E8', drawBorder: false },
+                            ticks: {
+                                stepSize: 10,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: (context) => context.tick.label === 'Disruption Point' ? '#c9585a' : '#E0E4E8',
+                                lineWidth: (context) => context.tick.label === 'Disruption Point' ? 3 : 1,
+                                drawBorder: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // OTIF Chart
+            const otifCtx = document.getElementById('otifChart').getContext('2d');
+            state.charts.otif = new Chart(otifCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Nominal', 'Disruption Point', '+1 week', '+2 weeks', '+3 weeks', '+4 weeks'],
+                    datasets: [
+                        {
+                            label: 'Historical',
+                            data: [86.0, 86.0, null, null, null, null],
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#3B82F6'
+                        },
+                        {
+                            label: 'Baseline',
+                            data: [null, 86.0, 86.0, 86.0, 86.0, 86.0],
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [8, 4],
+                            tension: 0,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Projection',
+                            data: [null, 86.0, 80.0, 83.0, 86.0, 87.0],
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 4,
+                            tension: 0.4,
+                            pointRadius: function(context) {
+                                return context.dataIndex === 5 ? 6 : 4;
+                            },
+                            pointBackgroundColor: '#3B82F6'
+                        }
+                    ]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 90,
+                            grid: { color: '#E0E4E8', drawBorder: false },
+                            ticks: {
+                                stepSize: 5,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: (context) => context.tick.label === 'Disruption Point' ? '#c9585a' : '#E0E4E8',
+                                lineWidth: (context) => context.tick.label === 'Disruption Point' ? 3 : 1,
+                                drawBorder: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Lead Time Chart
+            const leadTimeCtx = document.getElementById('leadTimeChart').getContext('2d');
+            state.charts.leadTime = new Chart(leadTimeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Nominal', 'Disruption Point', '+1 week', '+2 weeks', '+3 weeks', '+4 weeks'],
+                    datasets: [
+                        {
+                            label: 'Historical',
+                            data: [7.0, 7.0, null, null, null, null],
+                            borderColor: '#F97316',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#F97316'
+                        },
+                        {
+                            label: 'Baseline',
+                            data: [null, 7.0, 7.0, 7.0, 7.0, 7.0],
+                            borderColor: '#F97316',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [8, 4],
+                            tension: 0,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Projection',
+                            data: [null, 7.0, 21.3, 14.0, 7.5, 5.0],
+                            borderColor: '#F97316',
+                            backgroundColor: 'transparent',
+                            borderWidth: 4,
+                            tension: 0.4,
+                            pointRadius: function(context) {
+                                return context.dataIndex === 5 ? 6 : 4;
+                            },
+                            pointBackgroundColor: '#F97316'
+                        }
+                    ]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 0,
+                            max: 40,
+                            grid: { color: '#E0E4E8', drawBorder: false },
+                            ticks: {
+                                stepSize: 10,
+                                callback: function(value) {
+                                    return value + ' days';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: (context) => context.tick.label === 'Disruption Point' ? '#c9585a' : '#E0E4E8',
+                                lineWidth: (context) => context.tick.label === 'Disruption Point' ? 3 : 1,
+                                drawBorder: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // === UPDATE PROJECTION CURVES ===
+        function updateProjectionCurves() {
+            const targets = state.targets;
+
+            // Update Cost chart projection with eased curve
+            const costData = [
+                null,
+                DISRUPTED.costToServe,
+                interpolate(DISRUPTED.costToServe, targets.costToServe, 0.25),
+                interpolate(DISRUPTED.costToServe, targets.costToServe, 0.50),
+                interpolate(DISRUPTED.costToServe, targets.costToServe, 0.75),
+                targets.costToServe
+            ];
+            state.charts.cost.data.datasets[2].data = costData;
+
+            // Update OTIF chart projection with eased curve
+            const otifStartValue = 80.0; // OTIF drops to 80% at +1 week
+            const otifData = [
+                null,
+                86.0,
+                otifStartValue,
+                interpolate(otifStartValue, targets.otif, 0.33),
+                interpolate(otifStartValue, targets.otif, 0.67),
+                targets.otif
+            ];
+            state.charts.otif.data.datasets[2].data = otifData;
+
+            // Update Lead Time chart projection with eased curve
+            const leadTimeStartValue = 21.3; // Lead time jumps to 21.3 days at +1 week
+            const leadTimeData = [
+                null,
+                7.0,
+                leadTimeStartValue,
+                interpolate(leadTimeStartValue, targets.leadTime, 0.33),
+                interpolate(leadTimeStartValue, targets.leadTime, 0.67),
+                targets.leadTime
+            ];
+            state.charts.leadTime.data.datasets[2].data = leadTimeData;
+
+            // Update all charts
+            state.charts.cost.update('none');
+            state.charts.otif.update('none');
+            state.charts.leadTime.update('none');
+        }
+
+        // === COMPREHENSIVE TRADE-OFF IMPACT ANALYSIS ===
+        function updateImpactInfo() {
+            const impactGrid = document.getElementById('impactCardsGrid');
+            const impacts = [];
+
+            // === COST ANALYSIS ===
+            const costChange = state.targets.costToServe - NOMINAL.costToServe;
+            if (costChange > 15) {
+                impacts.push({
+                    type: 'negative',
+                    icon: '💰',
+                    title: 'Higher Cost Strategy',
+                    description: `Cost to serve increases by ${costChange.toFixed(1)}% to prioritize service recovery. Air freight and expedited sourcing will add €${Math.round(costChange * 45000).toLocaleString()}/month.`
+                });
+            } else if (costChange > 5) {
+                impacts.push({
+                    type: 'neutral',
+                    icon: '💰',
+                    title: 'Balanced Cost Approach',
+                    description: `Cost to serve increases moderately by ${costChange.toFixed(1)}%. Mix of sea and air freight optimizes cost while maintaining acceptable service levels.`
+                });
+            } else {
+                impacts.push({
+                    type: 'positive',
+                    icon: '💰',
+                    title: 'Cost-Optimized Strategy',
+                    description: `Cost to serve limited to ${state.targets.costToServe}%. Heavy use of sea freight and existing inventory buffers. May result in longer recovery times.`
+                });
+            }
+
+            // === OTIF ANALYSIS ===
+            const otifChange = state.targets.otif - DISRUPTED.otif;
+            if (state.targets.otif >= 82) {
+                impacts.push({
+                    type: 'positive',
+                    icon: '✅',
+                    title: 'High Service Level Target',
+                    description: `OTIF target of ${state.targets.otif.toFixed(1)}% prioritizes customer satisfaction. Proactive communication and premium logistics ensure minimal disruption.`
+                });
+            } else if (state.targets.otif >= 77) {
+                impacts.push({
+                    type: 'neutral',
+                    icon: '✅',
+                    title: 'Moderate Service Level',
+                    description: `OTIF target of ${state.targets.otif.toFixed(1)}% balances customer expectations with operational constraints. Some delivery delays expected.`
+                });
+            } else {
+                impacts.push({
+                    type: 'negative',
+                    icon: '⚠️',
+                    title: 'Reduced Service Level',
+                    description: `OTIF target of ${state.targets.otif.toFixed(1)}% accepts significant service degradation. Extended lead times and potential customer dissatisfaction.`
+                });
+            }
+
+            // === LEAD TIME ANALYSIS ===
+            const leadTimeChange = state.targets.leadTime - NOMINAL.leadTime;
+            if (leadTimeChange > 20) {
+                impacts.push({
+                    type: 'negative',
+                    icon: '🚚',
+                    title: 'Extended Lead Times',
+                    description: `Average lead time of ${state.targets.leadTime.toFixed(1)} days (+${Math.round(leadTimeChange)} days). Customers will experience significant delays. Risk of order cancellations.`
+                });
+            } else if (leadTimeChange > 10) {
+                impacts.push({
+                    type: 'neutral',
+                    icon: '🚚',
+                    title: 'Moderate Lead Time Impact',
+                    description: `Average lead time of ${state.targets.leadTime.toFixed(1)} days (+${Math.round(leadTimeChange)} days). Acceptable delays with proactive customer communication.`
+                });
+            } else {
+                impacts.push({
+                    type: 'positive',
+                    icon: '🚚',
+                    title: 'Minimal Lead Time Impact',
+                    description: `Lead time maintained near ${state.targets.leadTime.toFixed(1)} days. Premium logistics and alternative suppliers minimize delivery delays.`
+                });
+            }
+
+            // === OVERALL STRATEGY ASSESSMENT ===
+            const avgDeviation = (Math.abs(otifChange) + Math.abs(costChange/5) + Math.abs(leadTimeChange/5)) / 3;
+            if (avgDeviation < 3) {
+                impacts.push({
+                    type: 'positive',
+                    icon: '🎯',
+                    title: 'Balanced Recovery Strategy',
+                    description: 'Your targets create a well-balanced approach across all metrics. This strategy optimizes trade-offs while maintaining overall supply chain resilience.'
+                });
+            }
+
+            // Render impact cards
+            impactGrid.innerHTML = impacts.map(impact => `
+                <div class="impact-card ${impact.type}">
+                    <div class="impact-card-header">
+                        <span class="impact-icon">${impact.icon}</span>
+                        <span class="impact-title">${impact.title}</span>
+                    </div>
+                    <div class="impact-description">${impact.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // === HANDLE TARGET CHANGES ===
+        function handleTargetChange(metric, value) {
+            if (state.sliderLocked) return;
+
+            value = parseFloat(value);
+            let newLeadTime, newOTIF, newCost;
+
+            // Determine which slider moved and calculate the other two values
+            if (metric === 'leadTime') {
+                newLeadTime = value;
+                newOTIF = getOTIFForLeadTime(newLeadTime);
+                newCost = getCostForLeadTime(newLeadTime);
+            } else if (metric === 'otif') {
+                newOTIF = value;
+                newLeadTime = getLeadTimeForOTIF(newOTIF);
+                newCost = getCostForLeadTime(newLeadTime);
+            } else if (metric === 'costToServe') {
+                newCost = value;
+                newLeadTime = getLeadTimeForCost(newCost);
+                newOTIF = getOTIFForLeadTime(newLeadTime);
+            }
+
+            // Update state
+            state.targets.leadTime = newLeadTime;
+            state.targets.otif = newOTIF;
+            state.targets.costToServe = newCost;
+
+            // Update UI for all sliders
+            document.getElementById('leadTimeSlider').value = newLeadTime;
+            document.getElementById('leadTimeValue').textContent = newLeadTime.toFixed(1) + ' days';
+            
+            document.getElementById('otifSlider').value = newOTIF;
+            document.getElementById('otifValue').textContent = newOTIF.toFixed(1) + '%';
+            
+            document.getElementById('costSlider').value = newCost;
+            document.getElementById('costValue').textContent = newCost.toFixed(1) + '%';
+            
+            // Update charts and impact analysis
+            updateProjectionCurves();
+            updateImpactInfo();
+        }
+
+        // === START SIMULATION ===
+        function startSimulation() {
+            document.getElementById('startModal').classList.remove('active');
+            state.simState = 'started';
+            
+            // Enable sliders
+            document.getElementById('costSlider').disabled = false;
+            document.getElementById('otifSlider').disabled = false;
+            document.getElementById('leadTimeSlider').disabled = false;
+            document.getElementById('executeButton').disabled = false;
+            
+            // Initialize impact info
+            updateImpactInfo();
+        }
+
+        // === EXECUTE AUTONOMOUS RESPONSE ===
+        function executeAdaptiveResponse() {
+            if (state.sliderLocked) return;
+            
+            state.simState = 'executing';
+            state.sliderLocked = true;
+            
+            // Lock sliders and button
+            document.getElementById('costSlider').disabled = true;
+            document.getElementById('otifSlider').disabled = true;
+            document.getElementById('leadTimeSlider').disabled = true;
+            document.getElementById('executeButton').disabled = true;
+            
+            // Show execution section
+            document.getElementById('executionSection').style.display = 'block';
+            
+            // Scroll to execution section
+            setTimeout(() => {
+                document.getElementById('executionSection').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 300);
+            
+            // Execute decisions sequentially
+            const decisions = [1, 2, 3, 4, 5, 6];
+            let delay = 0;
+            
+            decisions.forEach((decisionId, index) => {
+                setTimeout(() => {
+                    const area = document.getElementById(`decision-${decisionId}`);
+                    const badge = area.querySelector('.status-badge');
+                    
+                    // Set to active
+                    area.classList.remove('decision-area');
+                    area.classList.add('decision-area', 'active');
+                    badge.className = 'status-badge status-active';
+                    badge.textContent = 'Running';
+                    
+                    // Complete after delay
+                    setTimeout(() => {
+                        area.classList.remove('active');
+                        area.classList.add('completed');
+                        badge.className = 'status-badge status-completed';
+                        badge.textContent = 'Completed';
+                        
+                        // Show report after last decision
+                        if (index === decisions.length - 1) {
+                            setTimeout(() => {
+                                generateImpactReport();
+                            }, 500);
+                        }
+                    }, 2000);
+                }, delay);
+                delay += 2500;
+            });
+        }
+
+        // === GENERATE IMPACT REPORT ===
+        function generateImpactReport() {
+            state.simState = 'completed';
+            
+            const costChange = state.targets.costToServe - NOMINAL.costToServe;
+            const costIncreasePoints = costChange.toFixed(1);
+            const additionalCost = Math.round(costChange * 45000);
+            const leadTimeDelay = Math.round(state.targets.leadTime - NOMINAL.leadTime);
+            
+            const report = document.getElementById('impactReport');
+            const reportContent = document.getElementById('reportContent');
+            
+            reportContent.innerHTML = `
+                <!-- Key Outcomes -->
+                <div style="background: linear-gradient(135deg, #11497B 0%, #3D7EAA 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(17, 73, 123, 0.3);">
+                    <h3 style="color: white; margin-bottom: 25px; font-size: 1.8em; font-weight: 700;">🎯 Key Performance Outcomes</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; font-weight: bold; margin-bottom: 10px;">${state.targets.otif.toFixed(1)}%</div>
+                            <div style="font-size: 1.1em; opacity: 0.95;">OTIF Target Achieved</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; font-weight: bold; margin-bottom: 10px;">${state.targets.costToServe.toFixed(1)}%</div>
+                            <div style="font-size: 1.1em; opacity: 0.95;">Cost to Serve</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; font-weight: bold; margin-bottom: 10px;">${state.targets.leadTime.toFixed(0)}</div>
+                            <div style="font-size: 1.1em; opacity: 0.95;">Days Avg Lead Time</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operational Response -->
+                <div style="background: #E8F0F7; padding: 30px; border-radius: 12px; margin-bottom: 30px; border: 2px solid #11497B;">
+                    <h3 style="color: #11497B; margin-bottom: 25px; font-size: 1.8em; font-weight: 700;">⚙️ Operational Response</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">🏭 Production Adjustments</div>
+                            <div style="color: #31383F; line-height: 1.6;"><strong>12</strong> plants rescheduled production, reallocating <strong>2,400</strong> units to alternative facilities.</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">🚚 Expedited Shipping</div>
+                            <div style="color: #31383F; line-height: 1.6;"><strong>27%</strong> of orders upgraded to air freight for critical deliveries.</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">🌍 Alternative Sourcing</div>
+                            <div style="color: #31383F; line-height: 1.6;"><strong>25%</strong> of orders moved to secondary suppliers in Eastern Europe, adding <strong>€120,000</strong> in extra cost.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Impact -->
+                <div style="background: #FFF5F5; padding: 30px; border-radius: 12px; margin-bottom: 30px; border: 2px solid #c9585a;">
+                    <h3 style="color: #c9585a; margin-bottom: 25px; font-size: 1.8em; font-weight: 700;">👥 Customer Impact</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">🏢 Main Impacted Customers</div>
+                            <div style="color: #31383F; line-height: 1.6;">Top <strong>10</strong> OEM clients in HVAC segment.</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">📦 Customer Orders Impacted</div>
+                            <div style="color: #31383F; line-height: 1.6;"><strong>1,200</strong> orders delayed, average delay of <strong>+${leadTimeDelay}</strong> days beyond original promise date.</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">⏱️ Lead Time Changes</div>
+                            <div style="color: #31383F; line-height: 1.6;">Standard lead time increased from <strong>${NOMINAL.leadTime}</strong> to <strong>${state.targets.leadTime.toFixed(0)}</strong> days for <strong>80%</strong> of UPM3 SKUs.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Impact -->
+                <div style="background: #F0F9FF; padding: 30px; border-radius: 12px; margin-bottom: 30px; border: 2px solid #3B82F6;">
+                    <h3 style="color: #3B82F6; margin-bottom: 25px; font-size: 1.8em; font-weight: 700;">🔧 Product Impact</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">📦 Product Groups Impacted</div>
+                            <div style="color: #31383F; line-height: 1.6;">UPM3, UPM3 Hybrid, and UPM3 Flex.</div>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 8px;">
+                            <div style="font-weight: 700; color: #0C1217; margin-bottom: 8px; font-size: 1.1em;">⚠️ Critical SKUs</div>
+                            <div style="color: #31383F; line-height: 1.6;"><strong>UPM3-25-80</strong> and <strong>UPM3-32-120</strong> most affected.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Summary -->
+                <div style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
+                    <h3 style="color: white; margin-bottom: 25px; font-size: 1.8em; font-weight: 700;">💵 Financial Summary</h3>
+                    <div style="background: rgba(255, 255, 255, 0.15); padding: 25px; border-radius: 10px; backdrop-filter: blur(10px);">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.5em; font-weight: bold; margin-bottom: 10px;">+${costIncreasePoints}</div>
+                                <div style="font-size: 1.1em; opacity: 0.95;">Cost-to-Serve Increase (pp)</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.5em; font-weight: bold; margin-bottom: 10px;">€${(parseInt(additionalCost)/1000).toFixed(0)}k</div>
+                                <div style="font-size: 1.1em; opacity: 0.95;">Additional Monthly Cost</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
+                            <div style="font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">🛠️ Mitigation Measures:</div>
+                            <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
+                                <li>Shift optimisation and capacity rebalancing</li>
+                                <li>Supplier diversification strategy activated</li>
+                                <li>Proactive customer communication plan deployed</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Management Commentary -->
+                <div style="background: #F8FAFB; padding: 30px; border-radius: 12px; border: 2px solid #11497B;">
+                    <h3 style="color: #11497B; margin-bottom: 20px; font-size: 1.8em; font-weight: 700;">💬 Management Commentary</h3>
+                    <div style="background: white; padding: 25px; border-radius: 8px; border-left: 4px solid #11497B;">
+                        <p style="color: #31383F; line-height: 1.8; font-size: 1.05em; margin: 0;">
+                            The decision prioritises <strong>continuity of supply</strong> and <strong>customer satisfaction</strong> over short-term cost efficiency. 
+                            Weighted analysis shows this approach minimises long-term risk and preserves strategic relationships. The contingency plan 
+                            demonstrates Grundfos's commitment to reliability while maintaining operational excellence during supply chain disruptions.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-button primary" onclick="showDebriefModal()">
+                        📄 View Strategic Analysis
+                    </button>
+                    <button class="action-button secondary" onclick="resetSimulation()">
+                        🔄 Complete Scenario & Reset
+                    </button>
+                </div>
+            `;
+
+            report.classList.add('active');
+            
+            // Scroll to report
+            setTimeout(() => {
+                report.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        function showDebriefModal() {
+            const modal = document.getElementById('debriefModal');
+            const analysis = document.getElementById('tradeoffAnalysis');
+            
+            // Generate trade-off analysis text based on strategy
+            const costDiff = state.targets.costToServe - DISRUPTED.costToServe;
+            let analysisText = '';
+            
+            if (costDiff < 5) {
+                analysisText = 'Your conservative approach minimized cost increase but limited service level recovery. This strategy prioritizes financial stability over rapid recovery, accepting some service degradation in exchange for controlled spending. This approach may result in extended customer lead times but protects short-term profitability.';
+            } else if (costDiff < 15) {
+                analysisText = 'Your balanced approach achieved moderate improvements across all KPIs. This represents a practical compromise between cost and service, deploying a mix of premium and standard logistics solutions. This middle-ground strategy maintains acceptable service levels while controlling cost escalation, demonstrating prudent risk management during supply chain disruption.';
+            } else {
+                analysisText = 'Your aggressive approach prioritized service recovery at higher cost. This strategy ensures customer satisfaction but requires significant financial investment through expedited shipping, premium suppliers, and increased inventory buffers. While this maximizes customer retention and brand reputation, it places substantial pressure on operational margins during the recovery period.';
+            }
+            
+            analysis.textContent = analysisText;
+            modal.classList.add('active');
+        }
+
+        function closeDebriefModal() {
+            document.getElementById('debriefModal').classList.remove('active');
+            resetSimulation();
+        }
+
+        function resetSimulation() {
+            // Reset state
+            state.simState = 'idle';
+            state.executionStep = 0;
+            state.targets = {
+                costToServe: 15.0,
+                otif: 73.0,
+                leadTime: 34.0
+            };
+            state.sliderLocked = false;
+
+            // Reset UI
+            document.getElementById('costSlider').disabled = false;
+            document.getElementById('otifSlider').disabled = false;
+            document.getElementById('leadTimeSlider').disabled = false;
+            document.getElementById('executeButton').disabled = false;
+
+            document.getElementById('costSlider').value = 15.0;
+            document.getElementById('costValue').textContent = '15.0%';
+            document.getElementById('otifSlider').value = 73.0;
+            document.getElementById('otifValue').textContent = '73.0%';
+            document.getElementById('leadTimeSlider').value = 34.0;
+            document.getElementById('leadTimeValue').textContent = '34.0 days';
+
+            // Reset decision areas
+            document.querySelectorAll('.decision-area').forEach(area => {
+                area.classList.remove('active', 'completed');
+                const badge = area.querySelector('.status-badge');
+                badge.className = 'status-badge status-pending';
+                badge.textContent = 'Pending';
+            });
+
+            // Hide sections
+            document.getElementById('executionSection').style.display = 'none';
+            document.getElementById('impactReport').classList.remove('active');
+
+            // Update charts
+            updateProjectionCurves();
+
+            // Show start modal
+            document.getElementById('startModal').classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // === EVENT LISTENERS ===
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+
+            // Add slider event listeners
+            document.getElementById('costSlider').addEventListener('input', (e) => {
+                handleTargetChange('costToServe', e.target.value);
+            });
+
+            document.getElementById('otifSlider').addEventListener('input', (e) => {
+                handleTargetChange('otif', e.target.value);
+            });
+
+            document.getElementById('leadTimeSlider').addEventListener('input', (e) => {
+                handleTargetChange('leadTime', e.target.value);
+            });
+        });
+    </script>
+</body>
+</html>
